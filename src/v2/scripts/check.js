@@ -78,6 +78,11 @@ for (const legacyName of expectedLegacyFeatures) {
 const bundle = await readFile(path.join(ROOT, "dist", "akkad-v2.min.js"), "utf8");
 new vm.Script(bundle, { filename: "dist/akkad-v2.min.js" });
 assert(!bundle.includes("Akkad v2 loaded"), "Temporary startup diagnostics should not ship.");
+const configSource = readFileSync(path.join(ROOT, "config.js"), "utf8");
+assert(
+  /export const DARK_MODE_ENABLED = false/.test(configSource),
+  "DARK_MODE_ENABLED must remain false in the current storefront."
+);
 for (const featureId of Object.values(featureIds)) {
   assert(bundle.includes(featureId), `Built bundle does not include ${featureId}.`);
 }

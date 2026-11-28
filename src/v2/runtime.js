@@ -4,6 +4,7 @@ import { createDomObserver } from "./core/dom-observer.js";
 import { createNavigation } from "./core/navigation.js";
 import { createStyleManager } from "./core/style-manager.js";
 import { installBaseStyles } from "./styles/index.js";
+import { DARK_MODE_ENABLED } from "./config.js";
 
 const RUNTIME_KEY = "__akkadV2Runtime";
 
@@ -50,9 +51,22 @@ export function start(config) {
   // without a second stylesheet request or a separate admin <link> tag.
   installBaseStyles(context.styles);
 
+  // Dark Mode remains implemented and configurable, but is intentionally
+  // inactive for the current storefront. Clean stale runtime activation too,
+  // so a previous visit or bundle instance cannot leave the page in dark mode.
+  if (!DARK_MODE_ENABLED) {
+    document.documentElement.classList.remove("akkad-dark", "akkad-theme-fading");
+    document.documentElement.removeAttribute("data-akkad-theme");
+    document.getElementById("akkad-theme-toggle")?.remove();
+    document.getElementById("akkad-v2-dark-css")?.remove();
+    document.getElementById("akkad-dark-css")?.remove();
+  }
+
   for (const feature of getFeatures()) {
     // Explicit config overrides the feature's default, including `false`.
-    const isEnabled = config.features[feature.id] ?? feature.enabledByDefault;
+    const isEnabled = feature.id === "darkMode"
+      ? DARK_MODE_ENABLED && (config.features[feature.id] ?? feature.enabledByDefault)
+      : config.features[feature.id] ?? feature.enabledByDefault;
     if (!isEnabled) continue;
 
     // Feature setup stays isolated; its returned function is called during

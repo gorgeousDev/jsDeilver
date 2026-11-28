@@ -29,6 +29,8 @@ import { initStoreStyleOverrides } from "./store-style-overrides.js";
 // the runtime, which decides whether to initialize it from config/defaults.
 registerFeature({
   id: "darkMode",
+  // Dark Mode is intentionally disabled in src/v2/config.js.
+  // The implementation is preserved for future reactivation.
   enabledByDefault: true,
   init: initDarkMode
 });

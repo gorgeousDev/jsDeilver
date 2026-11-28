@@ -2,6 +2,10 @@ const DEFAULT_CONFIG = Object.freeze({
   features: Object.freeze({})
 });
 
+// Dark Mode is intentionally disabled for the current storefront.
+// Set this to true to re-enable the preserved Dark Mode implementation.
+export const DARK_MODE_ENABLED = false;
+
 // Treat arrays and null as invalid config objects instead of accepting them
 // just because JavaScript reports their type as "object".
 function isRecord(value) {

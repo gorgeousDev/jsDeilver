@@ -25,7 +25,8 @@ stylesheets remain untouched under `src/modules`.
 - The `sliderDrag` feature is currently enabled by default. It adds delegated
   pointer dragging, click suppression after a drag, and momentum to Akkad
   slider viewports.
-- The `darkMode` feature is enabled by default. It follows the operating-system
+- The `darkMode` feature is intentionally disabled by default in `config.js`.
+  Set `DARK_MODE_ENABLED` to `true` to restore it. It follows the operating-system
   preference until the visitor chooses a mode, remembers that choice, adds a
   hydration-safe header toggle, and applies the storefront palette from
   `styles/dark-mode.css`.

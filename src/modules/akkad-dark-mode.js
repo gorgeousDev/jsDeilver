@@ -29,6 +29,19 @@
 (function () {
     "use strict";
 
+    // Dark Mode is intentionally disabled for the current storefront.
+    // Set this flag to true to re-enable the complete implementation below.
+    var DARK_MODE_ENABLED = false;
+    if (!DARK_MODE_ENABLED) {
+        document.documentElement.classList.remove("akkad-dark", "akkad-theme-fading");
+        document.documentElement.removeAttribute("data-akkad-theme");
+        var disabledToggle = document.getElementById("akkad-theme-toggle");
+        if (disabledToggle) disabledToggle.remove();
+        var disabledStyle = document.getElementById("akkad-dark-css");
+        if (disabledStyle) disabledStyle.remove();
+        return;
+    }
+
     var KEY = "akkad_theme";          /* 'light' | 'dark' — absent means follow the OS */
     var ROOT = "akkad-dark";
     var FADE = "akkad-theme-fading";
