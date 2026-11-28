@@ -89,7 +89,7 @@ export function initHomeSliderLayout({ dom, window }) {
     if (!isHomePage(slider)) return true;
 
     const slidesPerView = slider.querySelector(".default_category_card, .fasty_product_card")
-      ? 3
+      ? 2.2
       : null;
     if (slidesPerView === null) return true;
 
