@@ -46,4 +46,18 @@
   main:has(.home_slider_card) .fasty_product_card_btn>div{gap:.1em!important;flex-wrap:nowrap!important;white-space:nowrap!important}
   main:has(.home_slider_card) .fasty_product_card_btn svg{width:1em!important;height:1em!important;flex:0 0 auto!important}
   main:has(.home_slider_card) .fasty_product_card_btn span{white-space:nowrap!important;flex-shrink:0!important}
+  .akkad-home-product-section-pending .carouselWrapper{position:relative!important;height:auto!important;min-height:0!important}
+  .akkad-home-product-section-pending .home_slider_container{position:absolute!important;inset:0!important;visibility:hidden!important}
+  .akkad-product-skeleton{display:grid;grid-auto-flow:column;grid-auto-columns:45%;gap:clamp(.4rem,2vw,.65rem);width:100%;overflow:hidden;padding:0 .25rem;box-sizing:border-box}
+  .akkad-product-skeleton__card{display:flex;flex-direction:column;gap:.45rem;min-width:0;padding:.3rem;border-radius:.75rem;background:#fff}
+  .akkad-product-skeleton__image{width:100%;aspect-ratio:1/1;border-radius:.6rem;background:#f1f3f5}
+  .akkad-product-skeleton__title{display:grid;gap:.3rem;padding:.1rem .15rem}
+  .akkad-product-skeleton__line{height:.65em;border-radius:999px;background:#e9ecef}
+  .akkad-product-skeleton__line:nth-child(2){width:85%}
+  .akkad-product-skeleton__line:nth-child(3){width:60%}
+  .akkad-product-skeleton__price{width:42%;height:1.25rem;border-radius:999px;background:#e9ecef}
+  .akkad-product-skeleton__button{height:2.25rem;border-radius:.5rem;background:#e9ecef}
+  @supports (content-visibility:auto){
+    .akkad-home-product-section-ready{content-visibility:auto;contain-intrinsic-size:auto 55vh}
+  }
 }

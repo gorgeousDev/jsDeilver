@@ -264,6 +264,133 @@ function testHomeSliderLayoutAfterSwiperInit() {
   assert.equal(swiper.params.breakpoints, initialBreakpoints);
 }
 
+function testHomeProductSectionsProgressivelyReveal() {
+  const subscriptions = new Map();
+  const frames = [];
+  let frameId = 0;
+  const observeCleanups = [];
+  const sectionClasses = new Set();
+  const dom = {
+    subscribe(selector, callback) {
+      subscriptions.set(selector, callback);
+      return () => subscriptions.delete(selector);
+    },
+    observe() {
+      const cleanup = () => observeCleanups.push(true);
+      return cleanup;
+    }
+  };
+  const document = {
+    createElement(tagName) {
+      return {
+        tagName,
+        className: "",
+        children: [],
+        attributes: {},
+        setAttribute(name, value) {
+          this.attributes[name] = value;
+        },
+        appendChild(child) {
+          child.parentNode = this;
+          this.children.push(child);
+        },
+        remove() {
+          if (!this.parentNode) return;
+          this.parentNode.children = this.parentNode.children.filter((child) => child !== this);
+          this.parentNode = null;
+        }
+      };
+    }
+  };
+  const carousel = {
+    children: [],
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+    }
+  };
+  const section = {
+    classList: {
+      add(name) {
+        sectionClasses.add(name);
+      },
+      remove(...names) {
+        for (const name of names) sectionClasses.delete(name);
+      },
+      contains(name) {
+        return sectionClasses.has(name);
+      }
+    }
+  };
+  const main = {
+    querySelector(selector) {
+      return selector === ".home_slider_card" ? {} : null;
+    }
+  };
+  let hasProducts = false;
+  const productCard = {};
+  const slider = {
+    isConnected: true,
+    ownerDocument: document,
+    parentElement: carousel,
+    swiper: null,
+    closest(selector) {
+      if (selector === "main") return main;
+      if (selector === ".max-w-7xl") return section;
+      return null;
+    },
+    querySelector(selector) {
+      return hasProducts ? productCard : null;
+    }
+  };
+  const card = {
+    closest(selector) {
+      return selector === ".home_slider_container" ? slider : null;
+    }
+  };
+  const window = {
+    innerWidth: 390,
+    requestAnimationFrame(callback) {
+      frames.push(callback);
+      return ++frameId;
+    },
+    cancelAnimationFrame() {}
+  };
+  const flushFrame = () => {
+    const callback = frames.shift();
+    assert.ok(callback);
+    callback();
+  };
+
+  const cleanup = initHomeSliderLayout({ dom, window });
+  subscriptions.get(".home_slider_container")(slider);
+  assert.equal(section.classList.contains("akkad-home-product-section-pending"), true);
+  assert.equal(carousel.children.length, 1);
+  assert.equal(carousel.children[0].className, "akkad-product-skeleton");
+  assert.equal(carousel.children[0].attributes["aria-hidden"], "true");
+  flushFrame();
+
+  const breakpoints = { 0: { slidesPerView: 1 }, 768: { slidesPerView: 3 } };
+  slider.swiper = {
+    params: { breakpoints },
+    originalParams: { breakpoints },
+    currentBreakpoint: "0",
+    setBreakpoint() {},
+    update() {}
+  };
+  hasProducts = true;
+  subscriptions.get(".default_category_card, .fasty_product_card")(card);
+  assert.equal(section.classList.contains("akkad-home-product-section-pending"), false);
+  assert.equal(section.classList.contains("akkad-home-product-section-ready"), true);
+  assert.equal(carousel.children.length, 0);
+  flushFrame();
+
+  cleanup();
+  assert.equal(section.classList.contains("akkad-home-product-section"), false);
+  assert.equal(section.classList.contains("akkad-home-product-section-ready"), false);
+  assert.equal(observeCleanups.length, 1);
+}
+
 function testDomObserver() {
   class FakeNode {
     constructor(selector = "") {
@@ -572,6 +699,7 @@ function testWhatsAppWidgetWithoutIdleCallback() {
 testNavigation();
 testHomeMobileBreakpoint();
 testHomeSliderLayoutAfterSwiperInit();
+testHomeProductSectionsProgressivelyReveal();
 testDomObserver();
 testDelegatedEvents();
 testSliderDragPointerTrackingIsScopedToActiveDrag();
