@@ -2,6 +2,47 @@
 .mt-3.flex.justify-center.gap-5 > div span:first-child{color:#dc2626!important;font-size:24px!important;font-weight:800!important}
 .mt-3.flex.justify-center.gap-5 > div span:last-child{color:#7f1d1d!important;font-weight:700!important}
 .mt-4.flex.flex-col.justify-center p{color:#b91c1c!important;font-weight:700!important}
+.bundles_item p.w-fit.text-xs{
+  background:linear-gradient(135deg,#7c3aed,#a855f7,#d946ef,#7c3aed)!important;
+  background-size:250% 250%!important;
+  color:#fff!important;
+  font-weight:700!important;
+  border-radius:6px!important;
+  padding:6px 10px!important;
+  box-shadow:0 0 8px rgba(168,85,247,.55),0 0 18px rgba(217,70,239,.35);
+  animation:akkad-bundle-purple-glow 3s ease infinite;
+  position:relative;
+  overflow:hidden;
+}
+.bundles_item p.w-fit.text-xs::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-80%;
+  width:45%;
+  height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:skewX(-20deg);
+  animation:akkad-bundle-shine 2.5s infinite;
+}
+@keyframes akkad-bundle-purple-glow{
+  0%,100%{
+    background-position:0% 50%;
+    box-shadow:0 0 8px rgba(168,85,247,.45),0 0 15px rgba(217,70,239,.25);
+  }
+  50%{
+    background-position:100% 50%;
+    box-shadow:0 0 12px rgba(168,85,247,.8),0 0 25px rgba(217,70,239,.5);
+  }
+}
+@keyframes akkad-bundle-shine{
+  0%{left:-80%}
+  45%,100%{left:130%}
+}
+@media(prefers-reduced-motion:reduce){
+  .bundles_item p.w-fit.text-xs,
+  .bundles_item p.w-fit.text-xs::after{animation:none}
+}
 @media(max-width:768px){
   html:has(main .home_slider_card),
   body:has(main .home_slider_card){overflow-x:clip!important}
