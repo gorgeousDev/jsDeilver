@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { createDelegatedEvents } from "../core/delegated-events.js";
 import { createDomObserver } from "../core/dom-observer.js";
+import { setHomeMobileBreakpoint } from "../core/home-mobile-breakpoint.js";
 import { createNavigation } from "../core/navigation.js";
 import { createStyleManager } from "../core/style-manager.js";
 
@@ -132,6 +133,36 @@ function testNavigation() {
   assert.equal(history.pushState, originalPush);
 }
 
+function testHomeMobileBreakpoint() {
+  const breakpoints = {
+    0: { slidesPerView: 1.1, spaceBetween: 4 },
+    768: { slidesPerView: 3, spaceBetween: 4 }
+  };
+  let updates = 0;
+  const swiper = {
+    params: { slidesPerView: 1.1, breakpoints },
+    originalParams: { breakpoints },
+    currentBreakpoint: "0",
+    setBreakpoint() {
+      this.params.slidesPerView = this.params.breakpoints["0"].slidesPerView;
+      this.currentBreakpoint = "0";
+    },
+    update() {
+      updates++;
+    }
+  };
+
+  const cleanup = setHomeMobileBreakpoint(swiper, 2.2, true);
+  assert.equal(swiper.params.slidesPerView, 2.2);
+  assert.equal(swiper.params.breakpoints["0"].spaceBetween, 4);
+  assert.equal(swiper.originalParams.breakpoints["0"].slidesPerView, 2.2);
+  cleanup();
+  assert.equal(swiper.params.breakpoints, breakpoints);
+  assert.equal(swiper.originalParams.breakpoints, breakpoints);
+  assert.equal(swiper.params.slidesPerView, 1.1);
+  assert.equal(updates, 2);
+}
+
 function testDomObserver() {
   class FakeNode {
     constructor(selector = "") {
@@ -217,6 +248,7 @@ function testStyleManager() {
 }
 
 testNavigation();
+testHomeMobileBreakpoint();
 testDomObserver();
 testDelegatedEvents();
 testStyleManager();
