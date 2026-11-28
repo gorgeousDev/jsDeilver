@@ -155,10 +155,10 @@ function testHomeMobileBreakpoint() {
     }
   };
 
-  const cleanup = setHomeMobileBreakpoint(swiper, 2.2, true);
-  assert.equal(swiper.params.slidesPerView, 2.2);
+  const cleanup = setHomeMobileBreakpoint(swiper, 3, true);
+  assert.equal(swiper.params.slidesPerView, 3);
   assert.equal(swiper.params.breakpoints["0"].spaceBetween, 4);
-  assert.equal(swiper.originalParams.breakpoints["0"].slidesPerView, 2.2);
+  assert.equal(swiper.originalParams.breakpoints["0"].slidesPerView, 3);
   cleanup();
   assert.equal(swiper.params.breakpoints, breakpoints);
   assert.equal(swiper.originalParams.breakpoints, breakpoints);
@@ -187,6 +187,7 @@ function testHomeSliderLayoutAfterSwiperInit() {
   };
   const window = {
     innerWidth: 390,
+    location: { pathname: "/" },
     requestAnimationFrame(callback) {
       frames.push(callback);
       return ++frameId;
@@ -205,8 +206,8 @@ function testHomeSliderLayoutAfterSwiperInit() {
     }
   };
   const main = {
-    querySelector(selector) {
-      return selector === ".home_slider_card" ? {} : null;
+    querySelector() {
+      return null;
     },
     querySelectorAll(selector) {
       return selector === ".home_slider_container" ? [slider] : [];
@@ -247,7 +248,7 @@ function testHomeSliderLayoutAfterSwiperInit() {
   slider.swiper = swiper;
   observedCallback([{ type: "attributes", attributeName: "class" }]);
   flushFrame();
-  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 2.2);
+  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 3);
 
   const loadedBreakpoints = {
     0: { slidesPerView: 1, spaceBetween: 4 },
@@ -257,7 +258,7 @@ function testHomeSliderLayoutAfterSwiperInit() {
   swiper.originalParams.breakpoints = loadedBreakpoints;
   subscriptions.get(".default_category_card, .fasty_product_card")(card);
   flushFrame();
-  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 2.2);
+  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 3);
 
   cleanup();
   assert.equal(observeCleanup, 1);
@@ -323,8 +324,8 @@ function testHomeProductSectionsProgressivelyReveal() {
     }
   };
   const main = {
-    querySelector(selector) {
-      return selector === ".home_slider_card" ? {} : null;
+    querySelector() {
+      return null;
     }
   };
   let hasProducts = false;
@@ -350,6 +351,7 @@ function testHomeProductSectionsProgressivelyReveal() {
   };
   const window = {
     innerWidth: 390,
+    location: { pathname: "/" },
     requestAnimationFrame(callback) {
       frames.push(callback);
       return ++frameId;

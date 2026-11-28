@@ -6,6 +6,10 @@ export function initHomeSliderLayout({ dom, window }) {
   const sliderObservers = new Map();
   const pendingFrames = new Map();
 
+  function isHomePage(slider) {
+    return window.location.pathname === "/" && Boolean(slider.closest("main"));
+  }
+
   function createProductSkeleton(slider) {
     const skeleton = slider.ownerDocument.createElement("div");
     skeleton.className = "akkad-product-skeleton";
@@ -42,9 +46,8 @@ export function initHomeSliderLayout({ dom, window }) {
   }
 
   function updateProductSection(slider) {
-    const main = slider.closest("main");
     const section = slider.closest(".max-w-7xl");
-    if (!main?.querySelector(".home_slider_card") || !section) return;
+    if (!isHomePage(slider) || !section) return;
 
     let state = sectionStates.get(slider);
     if (state && state.section !== section) {
@@ -83,11 +86,10 @@ export function initHomeSliderLayout({ dom, window }) {
   }
 
   function configure(slider) {
-    const main = slider.closest("main");
-    if (!main?.querySelector(".home_slider_card")) return true;
+    if (!isHomePage(slider)) return true;
 
     const slidesPerView = slider.querySelector(".default_category_card, .fasty_product_card")
-      ? 2.2
+      ? 3
       : null;
     if (slidesPerView === null) return true;
 
@@ -128,9 +130,8 @@ export function initHomeSliderLayout({ dom, window }) {
 
   function observeSlider(slider) {
     if (!slider || sliderObservers.has(slider)) return;
-    const main = slider.closest("main");
     if (
-      !main?.querySelector(".home_slider_card") ||
+      !isHomePage(slider) ||
       !slider.querySelector(".default_category_card, .fasty_product_card")
     ) {
       return;
