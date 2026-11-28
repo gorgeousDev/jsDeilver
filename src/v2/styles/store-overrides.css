@@ -17,7 +17,7 @@
   main:has(.home_slider_card) .carouselWrapper:has(.home_slider_card),
   main:has(.home_slider_card) .carouselWrapper:has(.default_category_card),
   main:has(.home_slider_card) .carouselWrapper:has(.fasty_product_card){margin:4px 0!important;padding:4px 0!important}
-  main:has(.home_slider_card) .home_slider_card>a>div{height:clamp(128px,42vw,160px)!important}
+  main:has(.home_slider_card) .home_slider_card>a>div{height:auto!important;aspect-ratio:16/9!important}
   main:has(.home_slider_card) .home_slider_card img{width:100%!important;height:100%!important;object-fit:cover!important}
   main:has(.home_slider_card) .home_slider_container:has(.default_category_card),
   main:has(.home_slider_card) .home_slider_container:has(.fasty_product_card){height:auto!important;min-height:0!important;padding:0!important}
@@ -32,7 +32,7 @@
   main:has(.home_slider_card) .fasty_product_card{width:100%!important;height:auto!important;min-height:0!important}
   main:has(.home_slider_card) .fasty_product_card>a>div:first-child{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:6px!important}
   main:has(.home_slider_card) .fasty_product_card_img{width:100%!important;height:100%!important;object-fit:cover!important}
-  main:has(.home_slider_card) .fasty_product_card_name{font-size:12px!important;line-height:1.35!important;min-height:42px!important;max-height:42px!important;-webkit-line-clamp:2!important}
+  main:has(.home_slider_card) .fasty_product_card_name{font-size:clamp(.7rem,3vw,.8rem)!important;line-height:1.35!important;min-height:0!important;max-height:none!important;height:auto!important;-webkit-line-clamp:3!important}
   main:has(.home_slider_card) .fasty_product_card>a>.w-full.text-center{flex:0 0 auto!important;min-height:0!important}
   main:has(.home_slider_card) .fasty_product_card_price{min-height:28px!important;font-size:12px!important}
   main:has(.home_slider_card) .fasty_product_card_btn{height:36px!important;font-size:12px!important}
