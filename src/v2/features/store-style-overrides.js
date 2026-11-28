@@ -11,7 +11,7 @@ export function initStoreStyleOverrides({ dom, styles, window }) {
     if (!main?.querySelector(".home_slider_card")) return true;
 
     const slidesPerView = slider.querySelector(".default_category_card, .fasty_product_card")
-      ? 3
+      ? 2.2
       : null;
     if (slidesPerView === null) return true;
 
