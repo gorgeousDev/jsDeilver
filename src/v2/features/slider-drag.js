@@ -16,6 +16,7 @@ export function initSliderDrag({ document, events, window }) {
   let suppressClick = false;
   let suppressTimer = 0;
   let ownedStyle = null;
+  let stopActivePointerTracking = null;
 
   function stopMomentum() {
     if (momentumFrame) window.cancelAnimationFrame(momentumFrame);
@@ -49,6 +50,18 @@ export function initSliderDrag({ document, events, window }) {
     }
 
     step();
+  }
+
+  function trackActivePointer() {
+    const unsubscribe = [
+      events.on("pointermove", null, onPointerMove, { passive: false }),
+      events.on("pointerup", null, finishDrag, { capture: true }),
+      events.on("pointercancel", null, finishDrag, { capture: true })
+    ];
+    stopActivePointerTracking = () => {
+      for (const stopListening of unsubscribe) stopListening();
+      stopActivePointerTracking = null;
+    };
   }
 
   function injectStyles() {
@@ -95,6 +108,7 @@ export function initSliderDrag({ document, events, window }) {
       velocity: 0,
       active: false
     };
+    trackActivePointer();
   }
 
   function onPointerMove(event) {
@@ -143,6 +157,7 @@ export function initSliderDrag({ document, events, window }) {
       viewport.releasePointerCapture(event.pointerId);
     } catch {}
     drag = null;
+    stopActivePointerTracking?.();
 
     if (!active) return;
 
@@ -169,9 +184,6 @@ export function initSliderDrag({ document, events, window }) {
   injectStyles();
   const unsubscribe = [
     events.on("pointerdown", VIEWPORT_SELECTOR, onPointerDown, { capture: true }),
-    events.on("pointermove", null, onPointerMove, { passive: false }),
-    events.on("pointerup", null, finishDrag, { capture: true }),
-    events.on("pointercancel", null, finishDrag, { capture: true }),
     events.on("click", null, onClickCapture, { capture: true })
   ];
 
@@ -179,6 +191,7 @@ export function initSliderDrag({ document, events, window }) {
     for (const stopListening of unsubscribe) {
       stopListening();
     }
+    stopActivePointerTracking?.();
     window.clearTimeout(suppressTimer);
     stopMomentum();
 

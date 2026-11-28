@@ -10,6 +10,7 @@ import { initHomeSliderLayout } from "../core/home-slider-layout.js";
 import { setHomeMobileBreakpoint } from "../core/home-mobile-breakpoint.js";
 import { createNavigation } from "../core/navigation.js";
 import { createStyleManager } from "../core/style-manager.js";
+import { initSliderDrag } from "../features/slider-drag.js";
 import { initWhatsAppWidget } from "../features/whatsapp-widget.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -344,6 +345,97 @@ function testDelegatedEvents() {
   events.destroy();
 }
 
+function testSliderDragPointerTrackingIsScopedToActiveDrag() {
+  const document = makeEventTarget();
+  const hasDocumentListener = (type) => (document.handlers.get(type)?.size || 0) > 0;
+  const styles = new Map();
+  document.getElementById = (id) => styles.get(id) || null;
+  document.createElement = () => ({
+    remove() {
+      styles.delete(this.id);
+    }
+  });
+  document.head = {
+    appendChild(style) {
+      styles.set(style.id, style);
+    }
+  };
+  const events = createDelegatedEvents(document);
+  const window = {
+    ...makeEventTarget(),
+    setTimeout: () => 1,
+    clearTimeout() {},
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {}
+  };
+  let capturedPointer = null;
+  let releasedPointer = null;
+  let prevented = false;
+  const classes = new Set();
+  const viewport = {
+    scrollLeft: 0,
+    style: {
+      setProperty() {},
+      removeProperty() {}
+    },
+    classList: {
+      add(name) {
+        classes.add(name);
+      },
+      remove(name) {
+        classes.delete(name);
+      }
+    },
+    closest(selector) {
+      return selector === ".akkad-slider-viewport" ? this : null;
+    },
+    setPointerCapture(pointerId) {
+      capturedPointer = pointerId;
+    },
+    releasePointerCapture(pointerId) {
+      releasedPointer = pointerId;
+    }
+  };
+
+  const cleanup = initSliderDrag({ document, events, window });
+  assert.equal(hasDocumentListener("pointermove"), false);
+  document.dispatch("pointerdown", {
+    target: viewport,
+    button: 0,
+    pointerId: 7,
+    clientX: 100,
+    clientY: 20
+  });
+  assert.equal(hasDocumentListener("pointermove"), true);
+
+  document.dispatch("pointermove", {
+    target: viewport,
+    pointerId: 7,
+    clientX: 90,
+    clientY: 20,
+    cancelable: true,
+    preventDefault() {
+      prevented = true;
+    }
+  });
+  assert.equal(viewport.scrollLeft, 10);
+  assert.equal(capturedPointer, 7);
+  assert.equal(prevented, true);
+
+  document.dispatch("pointerup", {
+    target: viewport,
+    pointerId: 7
+  });
+  assert.equal(releasedPointer, 7);
+  assert.equal(classes.has("akkad-dragging"), false);
+  assert.equal(hasDocumentListener("pointermove"), false);
+  assert.equal(hasDocumentListener("pointerup"), false);
+  assert.equal(hasDocumentListener("pointercancel"), false);
+
+  cleanup();
+  events.destroy();
+}
+
 function testStyleManager() {
   const styles = new Map();
   const document = {
@@ -482,6 +574,7 @@ testHomeMobileBreakpoint();
 testHomeSliderLayoutAfterSwiperInit();
 testDomObserver();
 testDelegatedEvents();
+testSliderDragPointerTrackingIsScopedToActiveDrag();
 testStyleManager();
 testWhatsAppWidgetDeferredLoad();
 testWhatsAppWidgetWithoutIdleCallback();
