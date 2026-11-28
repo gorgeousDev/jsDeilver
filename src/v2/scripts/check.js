@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { createDelegatedEvents } from "../core/delegated-events.js";
 import { createDomObserver } from "../core/dom-observer.js";
+import { initHomeSliderLayout } from "../core/home-slider-layout.js";
 import { setHomeMobileBreakpoint } from "../core/home-mobile-breakpoint.js";
 import { createNavigation } from "../core/navigation.js";
 import { createStyleManager } from "../core/style-manager.js";
@@ -164,6 +165,104 @@ function testHomeMobileBreakpoint() {
   assert.equal(updates, 2);
 }
 
+function testHomeSliderLayoutAfterSwiperInit() {
+  const subscriptions = new Map();
+  const frames = [];
+  let observedCallback;
+  let observeCleanup = 0;
+  let frameId = 0;
+  const dom = {
+    subscribe(selector, callback) {
+      subscriptions.set(selector, callback);
+      return () => subscriptions.delete(selector);
+    },
+    observe(target, callback, options) {
+      observedCallback = callback;
+      assert.equal(target, slider);
+      assert.equal(options.attributes, true);
+      assert.deepEqual(options.attributeFilter, ["class"]);
+      return () => observeCleanup++;
+    }
+  };
+  const window = {
+    innerWidth: 390,
+    requestAnimationFrame(callback) {
+      frames.push(callback);
+      return ++frameId;
+    },
+    cancelAnimationFrame() {}
+  };
+  const categoryCard = {};
+  const slider = {
+    isConnected: true,
+    swiper: null,
+    closest(selector) {
+      return selector === "main" ? main : null;
+    },
+    querySelector() {
+      return categoryCard;
+    }
+  };
+  const main = {
+    querySelector(selector) {
+      return selector === ".home_slider_card" ? {} : null;
+    },
+    querySelectorAll(selector) {
+      return selector === ".home_slider_container" ? [slider] : [];
+    }
+  };
+  const card = {
+    closest(selector) {
+      return selector === ".home_slider_container" ? slider : null;
+    }
+  };
+
+  function flushFrame() {
+    const callback = frames.shift();
+    assert.ok(callback);
+    callback();
+  }
+
+  const cleanup = initHomeSliderLayout({ dom, window });
+  subscriptions.get(".home_slider_container")(slider);
+  flushFrame();
+  flushFrame();
+  flushFrame();
+  assert.equal(frames.length, 0);
+
+  const initialBreakpoints = {
+    0: { slidesPerView: 1, spaceBetween: 4 },
+    768: { slidesPerView: 3, spaceBetween: 4 }
+  };
+  const swiper = {
+    params: { breakpoints: initialBreakpoints, slidesPerView: 1 },
+    originalParams: { breakpoints: initialBreakpoints },
+    currentBreakpoint: "0",
+    setBreakpoint() {
+      this.params.slidesPerView = this.params.breakpoints["0"].slidesPerView;
+    },
+    update() {}
+  };
+  slider.swiper = swiper;
+  observedCallback([{ type: "attributes", attributeName: "class" }]);
+  flushFrame();
+  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 2.2);
+
+  const loadedBreakpoints = {
+    0: { slidesPerView: 1, spaceBetween: 4 },
+    768: { slidesPerView: 3, spaceBetween: 4 }
+  };
+  swiper.params.breakpoints = loadedBreakpoints;
+  swiper.originalParams.breakpoints = loadedBreakpoints;
+  subscriptions.get(".default_category_card, .fasty_product_card")(card);
+  flushFrame();
+  assert.equal(swiper.params.breakpoints["0"].slidesPerView, 2.2);
+
+  cleanup();
+  assert.equal(observeCleanup, 1);
+  assert.equal(swiper.params.breakpoints, initialBreakpoints);
+}
+
 function testDomObserver() {
   class FakeNode {
     constructor(selector = "") {
@@ -204,10 +303,30 @@ function testDomObserver() {
   const notified = [];
   const unsubscribe = dom.subscribe(".item", (element) => notified.push(element));
   const inserted = new FakeNode(".item");
+  const sharedObserver = observerInstance;
   observerInstance.callback([{ addedNodes: [inserted] }]);
   assert.deepEqual(notified, [existing, inserted]);
   unsubscribe();
-  assert.equal(observerInstance.disconnected, true);
+  assert.equal(sharedObserver.disconnected, true);
+
+  let observedMutations;
+  const target = new FakeNode(".slider");
+  const stopObserve = dom.observe(target, (mutations) => {
+    observedMutations = mutations;
+  }, {
+    childList: false,
+    subtree: false,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+  const scopedObserver = observerInstance;
+  assert.equal(scopedObserver.target, target);
+  assert.equal(scopedObserver.options.attributes, true);
+  assert.deepEqual(scopedObserver.options.attributeFilter, ["class"]);
+  const attributeMutation = [{ type: "attributes", attributeName: "class" }];
+  scopedObserver.callback(attributeMutation);
+  assert.equal(observedMutations, attributeMutation);
+  stopObserve();
   dom.destroy();
 }
 
@@ -360,6 +479,7 @@ function testWhatsAppWidgetWithoutIdleCallback() {
 
 testNavigation();
 testHomeMobileBreakpoint();
+testHomeSliderLayoutAfterSwiperInit();
 testDomObserver();
 testDelegatedEvents();
 testStyleManager();
