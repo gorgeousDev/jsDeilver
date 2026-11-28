@@ -87,7 +87,7 @@
 
 @media (max-width: 767px) {
   .products_grid_container {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .fasty_product_featured_container {
