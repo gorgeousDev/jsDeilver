@@ -36,7 +36,7 @@
   main:has(.home_slider_card) .fasty_product_card{width:100%!important;height:auto!important;min-height:0!important}
   main:has(.home_slider_card) .fasty_product_card>a>div:first-child{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:6px!important}
   main:has(.home_slider_card) .fasty_product_card_img{width:100%!important;height:100%!important;object-fit:cover!important}
-  main:has(.home_slider_card) .fasty_product_card_name{font-size:clamp(.7rem,3vw,.8rem)!important;line-height:1.35!important;min-height:0!important;max-height:none!important;height:auto!important;-webkit-line-clamp:3!important}
+  main:has(.home_slider_card) .fasty_product_card_name{font-size:clamp(.7rem,3vw,.8rem)!important;line-height:1.35!important;min-height:4.05em!important;max-height:4.05em!important;height:4.05em!important;-webkit-line-clamp:3!important}
   main:has(.home_slider_card) .fasty_product_card>a>.w-full.text-center{flex:0 0 auto!important;min-height:0!important}
   main:has(.home_slider_card) .fasty_product_card_price{min-height:28px!important;font-size:12px!important}
   main:has(.home_slider_card) .fasty_product_card_btn_container{padding-inline:.3rem!important}
