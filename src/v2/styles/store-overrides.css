@@ -76,17 +76,18 @@
   main:has(.home_slider_container) .default_category_card>.relative.inline-flex{width:100%!important;height:auto!important;aspect-ratio:1/1!important;align-self:stretch!important;margin-bottom:8px!important}
   main:has(.home_slider_container) .default_category_card .default_category_card_img{width:100%!important;height:100%!important}
   main:has(.home_slider_container) .default_category_card_name{font-size:13px!important;line-height:1.3!important;text-align:center!important}
-  main:has(.home_slider_container) .fasty_product_card{width:100%!important;height:auto!important;min-height:0!important}
+  main:has(.home_slider_container) .fasty_product_card{position:relative!important;width:100%!important;height:auto!important;min-height:0!important;border:1px solid rgba(0,73,86,.14)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 3px 12px rgba(0,73,86,.08)!important;padding-bottom:0!important}
   main:has(.home_slider_container) .fasty_product_card>a>div:first-child{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:6px!important}
   main:has(.home_slider_container) .fasty_product_card_img{width:100%!important;height:100%!important;object-fit:cover!important}
-  main:has(.home_slider_container) .fasty_product_card_name{font-size:clamp(.7rem,3vw,.8rem)!important;line-height:1.35!important;min-height:4.05em!important;max-height:4.05em!important;height:4.05em!important;-webkit-line-clamp:3!important}
-  main:has(.home_slider_container) .fasty_product_card>a>.w-full.text-center{flex:0 0 auto!important;min-height:0!important}
-  main:has(.home_slider_container) .fasty_product_card_price{min-height:28px!important;font-size:12px!important}
-  main:has(.home_slider_container) .fasty_product_card_btn_container{padding-inline:.3rem!important}
-  main:has(.home_slider_container) .fasty_product_card_btn{height:36px!important;font-size:clamp(.65rem,2.8vw,.75rem)!important;padding-inline:.15em!important;white-space:nowrap!important}
-  main:has(.home_slider_container) .fasty_product_card_btn>div{gap:.1em!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+  main:has(.home_slider_container) .fasty_product_card>a>.w-full.text-center{flex:0 0 auto!important;min-height:0!important;padding:0 .55rem!important}
+  main:has(.home_slider_container) .fasty_product_card_name{font-size:clamp(.78rem,3.2vw,.86rem)!important;line-height:1.4!important;min-height:4.2em!important;max-height:4.2em!important;height:4.2em!important;font-weight:600!important;text-align:start!important;-webkit-line-clamp:3!important}
+  main:has(.home_slider_container) .fasty_product_card_price{min-height:30px!important;margin-top:.15rem!important;font-size:clamp(.74rem,3vw,.82rem)!important;gap:6px!important}
+  main:has(.home_slider_container) .fasty_product_card_btn_container{padding:0 .55rem .55rem!important;gap:0!important}
+  main:has(.home_slider_container) .fasty_product_card_btn{width:100%!important;height:38px!important;font-size:clamp(.72rem,2.9vw,.8rem)!important;padding-inline:.65rem!important;border:1px solid rgba(0,73,86,.16)!important;border-radius:999px!important;background:#edf7f6!important;color:#004956!important;white-space:nowrap!important}
+  main:has(.home_slider_container) .fasty_product_card_btn>div{justify-content:center!important;gap:.45rem!important;flex-wrap:nowrap!important;white-space:nowrap!important}
   main:has(.home_slider_container) .fasty_product_card_btn svg{width:1em!important;height:1em!important;flex:0 0 auto!important}
   main:has(.home_slider_container) .fasty_product_card_btn span{white-space:nowrap!important;flex-shrink:0!important}
+  main:has(.home_slider_container) .fasty_product_card_wishlist_btn{position:absolute!important;top:.5rem!important;right:.5rem!important;left:auto!important;z-index:4!important;width:36px!important;height:36px!important;padding:0!important;border:1px solid rgba(0,73,86,.16)!important;border-radius:50%!important;background:rgba(255,255,255,.94)!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important}
   .akkad-home-product-section-pending .carouselWrapper{position:relative!important;height:auto!important;min-height:0!important}
   .akkad-home-product-section-pending .home_slider_container{position:absolute!important;inset:0!important;visibility:hidden!important}
   .akkad-product-skeleton{display:grid;grid-auto-flow:column;grid-auto-columns:45%;gap:clamp(.4rem,2vw,.65rem);width:100%;overflow:hidden;padding:0 .25rem;box-sizing:border-box}
