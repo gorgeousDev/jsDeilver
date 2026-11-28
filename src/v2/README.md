@@ -40,7 +40,8 @@ stylesheets remain untouched under `src/modules`.
   EasyOrders. V2 applies presentation styles to its native cart and invoice;
   it does not cap, rewrite, or calculate any displayed order amounts.
 - The legacy mobile grid, store overrides (including a compact mobile homepage
-  banner, category cards, and product cards), featured-banner sizing, sale tags,
+  banner and three category/product cards per mobile carousel), featured-banner
+  sizing, sale tags,
   product image alt fallback, categories bar, product gallery and lightbox,
   copy-link button, viewer badge, product-details placement, OKKA heading
   suppression, cart-image navigation prevention, checkout payment ordering,
