@@ -49,8 +49,10 @@ stylesheets remain untouched under `src/modules`.
   suppression, cart-image navigation prevention, checkout payment ordering,
   funnel display overrides, office-supplies sections, graduation slider,
   Google verification tag, WhatsApp widget, and home live counter are also
-  registered as separate feature modules. Product/page-specific behavior is
-  guarded by the active route.
+  registered as separate feature modules. The WhatsApp embed waits for the page
+  load event or a two-second fallback, then uses browser idle time when
+  `requestIdleCallback` is available.
+  Product/page-specific behavior is guarded by the active route.
 - The runtime injects `styles/header.css` from the entry bundle. The separate
   legacy `header.css` `<link>` is not needed when this entry is deployed.
 - Add a feature module under `features/` and register it from

@@ -9,6 +9,7 @@ import { createDomObserver } from "../core/dom-observer.js";
 import { setHomeMobileBreakpoint } from "../core/home-mobile-breakpoint.js";
 import { createNavigation } from "../core/navigation.js";
 import { createStyleManager } from "../core/style-manager.js";
+import { initWhatsAppWidget } from "../features/whatsapp-widget.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FEATURE_DIR = path.join(ROOT, "features");
@@ -247,9 +248,121 @@ function testStyleManager() {
   manager.destroy();
 }
 
+function testWhatsAppWidgetDeferredLoad() {
+  let nextHandle = 0;
+  let idleCallback;
+  let idleOptions;
+  let initialized = 0;
+  const timers = new Map();
+  const scriptListeners = new Map();
+  const appended = [];
+  const script = {
+    addEventListener(type, callback, options = {}) {
+      if (!scriptListeners.has(type)) scriptListeners.set(type, new Map());
+      scriptListeners.get(type).set(callback, options.once === true);
+    },
+    removeEventListener(type, callback) {
+      scriptListeners.get(type)?.delete(callback);
+    },
+    dispatch(type) {
+      for (const [callback, once] of scriptListeners.get(type) || []) {
+        if (once) scriptListeners.get(type).delete(callback);
+        callback();
+      }
+    }
+  };
+  const document = {
+    readyState: "loading",
+    querySelector: () => null,
+    createElement: () => script,
+    head: {
+      appendChild(element) {
+        appended.push(element);
+      }
+    }
+  };
+  const window = {
+    ...makeEventTarget(),
+    console: { error() {} },
+    _waBtn() {
+      initialized++;
+    },
+    setTimeout(callback, delay) {
+      const handle = ++nextHandle;
+      timers.set(handle, { callback, delay });
+      return handle;
+    },
+    clearTimeout(handle) {
+      timers.delete(handle);
+    },
+    requestIdleCallback(callback, options) {
+      idleCallback = callback;
+      idleOptions = options;
+      return ++nextHandle;
+    },
+    cancelIdleCallback() {}
+  };
+
+  const cleanup = initWhatsAppWidget({ document, window });
+  assert.equal(appended.length, 0);
+  const loadFallback = [...timers.values()].find(({ delay }) => delay === 2000);
+  assert.ok(loadFallback);
+  loadFallback.callback();
+  assert.equal(appended.length, 0);
+  assert.equal(idleOptions.timeout, 3000);
+  idleCallback();
+  assert.equal(appended.length, 1);
+  assert.equal(script.async, true);
+  assert.equal(script.src, "https://cdn.pickyassist.com/WhatsApp/embed.js");
+  script.dispatch("load");
+  assert.equal(initialized, 1);
+  cleanup();
+  assert.equal(timers.size, 0);
+}
+
+function testWhatsAppWidgetWithoutIdleCallback() {
+  let nextHandle = 0;
+  let scheduledDelay = -1;
+  let idleTimerCallback;
+  const appended = [];
+  const script = {
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  const document = {
+    readyState: "complete",
+    querySelector: () => null,
+    createElement: () => script,
+    head: {
+      appendChild(element) {
+        appended.push(element);
+      }
+    }
+  };
+  const window = {
+    ...makeEventTarget(),
+    console: { error() {} },
+    setTimeout(callback, delay) {
+      scheduledDelay = delay;
+      idleTimerCallback = callback;
+      return ++nextHandle;
+    },
+    clearTimeout() {}
+  };
+
+  const cleanup = initWhatsAppWidget({ document, window });
+  assert.equal(appended.length, 0);
+  assert.equal(scheduledDelay, 0);
+  idleTimerCallback();
+  assert.equal(appended.length, 1);
+  cleanup();
+}
+
 testNavigation();
 testHomeMobileBreakpoint();
 testDomObserver();
 testDelegatedEvents();
 testStyleManager();
+testWhatsAppWidgetDeferredLoad();
+testWhatsAppWidgetWithoutIdleCallback();
 console.log(`OK  ${expectedLegacyFeatures.length} legacy feature modules are registered; bundle and shared runtime services pass checks.`);
