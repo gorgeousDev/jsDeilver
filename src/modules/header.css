@@ -155,6 +155,42 @@ html.akkad-dark .color_variation_checked{ box-shadow:0 0 0 2px var(--co-bright,#
 }
 
 /* Restyle the storefront's existing category/page drawer without adding links. */
+@keyframes akkad-sidebar-enter{
+    from{ transform:translateX(100%); }
+    to{ transform:translateX(0); }
+}
+
+@keyframes akkad-sidebar-exit{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(100%); }
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:first-child{
+    animation:akkad-sidebar-backdrop-in 220ms ease-out both;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed){
+    animation:akkad-sidebar-enter 220ms cubic-bezier(.2,0,0,1) both;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"])[data-headlessui-state~="closed"] > div:first-child{
+    animation:akkad-sidebar-backdrop-out 160ms ease-in both;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"])[data-headlessui-state~="closed"] > div:not(.fixed){
+    animation:akkad-sidebar-exit 160ms ease-in both;
+}
+
+@keyframes akkad-sidebar-backdrop-in{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+@keyframes akkad-sidebar-backdrop-out{
+    from{ opacity:1; }
+    to{ opacity:0; }
+}
+
 [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:first-child{
     background:rgba(15,23,42,.32);
     backdrop-filter:none;
@@ -219,11 +255,7 @@ html.akkad-dark .color_variation_checked{ box-shadow:0 0 0 2px var(--co-bright,#
 }
 
 [role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"]:has(.grid-cols-2) p.font-bold{
-    margin:0 0 8px;
-    padding-bottom:8px;
-    border-bottom:1px solid #f1f5f9;
-    color:#6b7280;
-    font-size:13px;
+    display:none !important;
 }
 
 [role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .grid-cols-2{
@@ -271,5 +303,12 @@ html.akkad-dark .color_variation_checked{ box-shadow:0 0 0 2px var(--co-bright,#
     [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed){
         width:92vw !important;
         border-radius:0;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:first-child,
+    [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed){
+        animation:none !important;
     }
 }
