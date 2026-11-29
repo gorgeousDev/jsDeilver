@@ -24,6 +24,8 @@ import { initImagePreviewLightbox } from "./image-preview-lightbox.js";
 import { initOfficeSuppliesSections } from "./office-supplies-sections.js";
 import { initGraduationGiftSlider } from "./graduation-gift-slider.js";
 import { initStoreStyleOverrides } from "./store-style-overrides.js";
+import { initHomePageHeading } from "./home-page-heading.js";
+import { initRelatedProductsSlider } from "./related-products-slider.js";
 
 // Importing a feature does not start it. Registration makes it available to
 // the runtime, which decides whether to initialize it from config/defaults.
@@ -74,7 +76,9 @@ const migratedFeatures = [
   ["imagePreviewLightbox", initImagePreviewLightbox],
   ["officeSuppliesSections", initOfficeSuppliesSections],
   ["graduationGiftSlider", initGraduationGiftSlider],
-  ["storeStyleOverrides", initStoreStyleOverrides]
+  ["storeStyleOverrides", initStoreStyleOverrides],
+  ["homePageHeading", initHomePageHeading],
+  ["relatedProductsSlider", initRelatedProductsSlider]
 ];
 
 for (const [id, init] of migratedFeatures) {

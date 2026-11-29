@@ -41,8 +41,9 @@ stylesheets remain untouched under `src/modules`.
   it does not cap, rewrite, or calculate any displayed order amounts.
 - The legacy mobile grid, store overrides (including a responsive mobile
   homepage banner, vertically stacked sections with wider swipeable cards,
-  square category/product images, and a reserved three-line product-title
-  area),
+  shared `.fasty_product_card` styling across storefront pages, a
+  swipeable related-products slider on product pages, square category/product
+  images, and a reserved three-line product-title area),
   featured-banner sizing, sale tags,
   product image alt fallback, categories bar, product gallery and lightbox,
   copy-link button, viewer badge, product-details placement, OKKA heading

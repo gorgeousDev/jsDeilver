@@ -12,6 +12,8 @@ import { createNavigation } from "../core/navigation.js";
 import { createStyleManager } from "../core/style-manager.js";
 import { initSliderDrag } from "../features/slider-drag.js";
 import { initWhatsAppWidget } from "../features/whatsapp-widget.js";
+import { initHomePageHeading } from "../features/home-page-heading.js";
+import { initRelatedProductsSlider } from "../features/related-products-slider.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FEATURE_DIR = path.join(ROOT, "features");
@@ -90,6 +92,10 @@ assert(
 for (const featureId of Object.values(featureIds)) {
   assert(bundle.includes(featureId), `Built bundle does not include ${featureId}.`);
 }
+assert(indexSource.includes('"homePageHeading"'), "Homepage heading feature is not registered.");
+assert(bundle.includes("homePageHeading"), "Built bundle does not include homePageHeading.");
+assert(indexSource.includes('"relatedProductsSlider"'), "Related-products slider is not registered.");
+assert(bundle.includes("relatedProductsSlider"), "Built bundle does not include relatedProductsSlider.");
 
 function makeEventTarget() {
   const handlers = new Map();
@@ -134,6 +140,163 @@ function testNavigation() {
   unsubscribe();
   navigation.destroy();
   assert.equal(history.pushState, originalPush);
+}
+
+function testHomePageHeadingPromotionAndRestore() {
+  const parent = { children: [] };
+  function makeHeading(tagName, text) {
+    const heading = {
+      tagName,
+      attributes: [{ name: "title", value: "أكاد" }],
+      childNodes: [],
+      style: {
+        values: new Map(),
+        setProperty(name, value) {
+          this.values.set(name, value);
+        }
+      },
+      isConnected: true,
+      setAttribute(name, value) {
+        this.attributes.push({ name, value });
+      },
+      appendChild(child) {
+        if (child.parentNode) {
+          const index = child.parentNode.childNodes.indexOf(child);
+          if (index !== -1) child.parentNode.childNodes.splice(index, 1);
+        }
+        child.parentNode = this;
+        this.childNodes.push(child);
+      },
+      replaceWith(replacement) {
+        const index = parent.children.indexOf(this);
+        assert.notEqual(index, -1);
+        parent.children[index] = replacement;
+        replacement.parentNode = parent;
+        replacement.isConnected = true;
+        this.parentNode = null;
+        this.isConnected = false;
+      },
+      get firstChild() {
+        return this.childNodes[0] || null;
+      },
+      get textContent() {
+        return this.childNodes.map((child) => child.textContent).join("");
+      }
+    };
+    heading.appendChild({ textContent: text, parentNode: null });
+    return heading;
+  }
+
+  const originalHeading = makeHeading("H3", "أكاد");
+  originalHeading.parentNode = parent;
+  parent.children.push(originalHeading);
+
+  let pathname = "/";
+  const navigationListeners = new Set();
+  const window = {
+    location: { pathname },
+    getComputedStyle() {
+      return {
+        getPropertyValue(property) {
+          return property === "font-size" ? "25.6px" : "";
+        }
+      };
+    }
+  };
+  const navigation = {
+    subscribe(listener) {
+      navigationListeners.add(listener);
+      listener({ pathname });
+      return () => navigationListeners.delete(listener);
+    }
+  };
+  const dom = {
+    subscribe(selector, callback) {
+      assert.equal(selector, '.home_section_container [title="أكاد"] > h3');
+      const currentHeading = parent.children.find((child) => child.tagName === "H3");
+      if (currentHeading) callback(currentHeading);
+      return () => {};
+    }
+  };
+  const document = {
+    createElement(tagName) {
+      return makeHeading(tagName.toUpperCase(), "");
+    }
+  };
+
+  function navigateTo(nextPath) {
+    pathname = nextPath;
+    window.location.pathname = pathname;
+    for (const listener of navigationListeners) listener({ pathname });
+  }
+
+  const cleanup = initHomePageHeading({ dom, navigation, document, window });
+  const promotedHeading = parent.children[0];
+  assert.equal(promotedHeading.tagName, "H1");
+  assert.equal(promotedHeading.textContent, "أكاد");
+  assert.equal(promotedHeading.style.values.get("font-size"), "25.6px");
+
+  navigateTo("/products/sample");
+  assert.equal(parent.children[0], originalHeading);
+  assert.equal(originalHeading.textContent, "أكاد");
+
+  cleanup();
+}
+
+function testRelatedProductsSliderRouteScopeAndCleanup() {
+  const navigationListeners = new Set();
+  const classes = new Set();
+  const target = {
+    classList: {
+      add(...names) {
+        for (const name of names) classes.add(name);
+      },
+      remove(...names) {
+        for (const name of names) classes.delete(name);
+      }
+    }
+  };
+  let targetUnsubscribes = 0;
+  let navigationUnsubscribes = 0;
+  const dom = {
+    subscribe(selector, callback) {
+      assert.equal(selector, "body:has(.product_container) .products_grid_container");
+      callback(target);
+      return () => targetUnsubscribes++;
+    }
+  };
+  const navigation = {
+    subscribe(listener) {
+      navigationListeners.add(listener);
+      listener({ pathname: "/" });
+      return () => {
+        navigationUnsubscribes++;
+        navigationListeners.delete(listener);
+      };
+    }
+  };
+
+  function navigate(pathname) {
+    for (const listener of navigationListeners) listener({ pathname });
+  }
+
+  const cleanup = initRelatedProductsSlider({ dom, navigation });
+  assert.equal(classes.size, 0);
+
+  navigate("/products/sample");
+  assert.ok(classes.has("akkad-related-products-slider"));
+  assert.equal(classes.size, 1);
+
+  navigate("/collections/all");
+  assert.equal(classes.size, 0);
+  assert.equal(targetUnsubscribes, 1);
+
+  navigate("/products/another");
+  assert.ok(classes.has("akkad-related-products-slider"));
+  cleanup();
+  assert.equal(classes.size, 0);
+  assert.equal(targetUnsubscribes, 2);
+  assert.equal(navigationUnsubscribes, 1);
 }
 
 function testHomeMobileBreakpoint() {
@@ -492,6 +655,7 @@ function testSliderDragPointerTrackingIsScopedToActiveDrag() {
   const events = createDelegatedEvents(document);
   const window = {
     ...makeEventTarget(),
+    getComputedStyle: () => ({ direction: "ltr" }),
     setTimeout: () => 1,
     clearTimeout() {},
     requestAnimationFrame: () => 1,
@@ -516,7 +680,8 @@ function testSliderDragPointerTrackingIsScopedToActiveDrag() {
       }
     },
     closest(selector) {
-      return selector === ".akkad-slider-viewport" ? this : null;
+      return selector.includes(".akkad-slider-viewport") ||
+        selector.includes(".akkad-related-products-slider") ? this : null;
     },
     setPointerCapture(pointerId) {
       capturedPointer = pointerId;
@@ -561,6 +726,74 @@ function testSliderDragPointerTrackingIsScopedToActiveDrag() {
   assert.equal(hasDocumentListener("pointerup"), false);
   assert.equal(hasDocumentListener("pointercancel"), false);
 
+  cleanup();
+  events.destroy();
+}
+
+function testSliderDragSupportsRtl() {
+  const document = makeEventTarget();
+  const styles = new Map();
+  document.getElementById = (id) => styles.get(id) || null;
+  document.createElement = () => ({
+    remove() {
+      styles.delete(this.id);
+    }
+  });
+  document.head = {
+    appendChild(style) {
+      styles.set(style.id, style);
+    }
+  };
+  const events = createDelegatedEvents(document);
+  const window = {
+    ...makeEventTarget(),
+    getComputedStyle: () => ({ direction: "rtl" }),
+    setTimeout: () => 1,
+    clearTimeout() {},
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {}
+  };
+  const classes = new Set();
+  const viewport = {
+    scrollLeft: 0,
+    style: {
+      setProperty() {},
+      removeProperty() {}
+    },
+    classList: {
+      add(name) {
+        classes.add(name);
+      },
+      remove(name) {
+        classes.delete(name);
+      }
+    },
+    closest(selector) {
+      return selector.includes(".akkad-slider-viewport") ||
+        selector.includes(".akkad-related-products-slider") ? this : null;
+    },
+    setPointerCapture() {},
+    releasePointerCapture() {}
+  };
+
+  const cleanup = initSliderDrag({ document, events, window });
+  document.dispatch("pointerdown", {
+    target: viewport,
+    button: 0,
+    pointerId: 8,
+    clientX: 100,
+    clientY: 20
+  });
+  document.dispatch("pointermove", {
+    target: viewport,
+    pointerId: 8,
+    clientX: 90,
+    clientY: 20,
+    cancelable: true,
+    preventDefault() {}
+  });
+
+  assert.equal(viewport.scrollLeft, -10);
   cleanup();
   events.destroy();
 }
@@ -699,12 +932,15 @@ function testWhatsAppWidgetWithoutIdleCallback() {
 }
 
 testNavigation();
+testHomePageHeadingPromotionAndRestore();
+testRelatedProductsSliderRouteScopeAndCleanup();
 testHomeMobileBreakpoint();
 testHomeSliderLayoutAfterSwiperInit();
 testHomeProductSectionsProgressivelyReveal();
 testDomObserver();
 testDelegatedEvents();
 testSliderDragPointerTrackingIsScopedToActiveDrag();
+testSliderDragSupportsRtl();
 testStyleManager();
 testWhatsAppWidgetDeferredLoad();
 testWhatsAppWidgetWithoutIdleCallback();

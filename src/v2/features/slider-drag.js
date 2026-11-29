@@ -1,4 +1,11 @@
-const VIEWPORT_SELECTOR = ".akkad-slider-viewport";
+const VIEWPORT_SELECTOR = ".akkad-slider-viewport, .akkad-related-products-slider";
+const DRAGGING_VIEWPORT_SELECTOR =
+  ".akkad-slider-viewport.akkad-dragging, .akkad-related-products-slider.akkad-dragging";
+const DRAG_CONTENT_SELECTOR =
+  ".akkad-slider-viewport img, .akkad-slider-viewport a, " +
+  ".akkad-related-products-slider img, .akkad-related-products-slider a";
+const DRAGGING_LINK_SELECTOR =
+  ".akkad-slider-viewport.akkad-dragging a, .akkad-related-products-slider.akkad-dragging a";
 const DRAGGING_CLASS = "akkad-dragging";
 const STYLE_ID = "akkad-drag-css";
 const THRESHOLD = 6;
@@ -76,16 +83,15 @@ export function initSliderDrag({ document, events, window }) {
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch;
       }
-      ${VIEWPORT_SELECTOR}.${DRAGGING_CLASS} {
+      ${DRAGGING_VIEWPORT_SELECTOR} {
         cursor: grabbing;
         scroll-behavior: auto !important;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
       }
-      ${VIEWPORT_SELECTOR} img,
-      ${VIEWPORT_SELECTOR} a { -webkit-user-drag: none; }
-      ${VIEWPORT_SELECTOR}.${DRAGGING_CLASS} a { pointer-events: none; }
+      ${DRAG_CONTENT_SELECTOR} { -webkit-user-drag: none; }
+      ${DRAGGING_LINK_SELECTOR} { pointer-events: none; }
     `;
     (document.head || document.documentElement).appendChild(ownedStyle);
   }
@@ -103,6 +109,7 @@ export function initSliderDrag({ document, events, window }) {
       startX: event.clientX,
       startY: event.clientY,
       startScroll: viewport.scrollLeft,
+      scrollDirection: window.getComputedStyle(viewport).direction === "rtl" ? -1 : 1,
       lastX: event.clientX,
       lastTime: Date.now(),
       velocity: 0,
@@ -135,7 +142,7 @@ export function initSliderDrag({ document, events, window }) {
     }
 
     if (event.cancelable) event.preventDefault();
-    drag.viewport.scrollLeft = drag.startScroll - dx;
+    drag.viewport.scrollLeft = drag.startScroll - dx * drag.scrollDirection;
 
     const now = Date.now();
     const elapsed = now - drag.lastTime;
@@ -152,7 +159,7 @@ export function initSliderDrag({ document, events, window }) {
   function finishDrag(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
 
-    const { viewport, active, velocity } = drag;
+    const { viewport, active, velocity, scrollDirection } = drag;
     try {
       viewport.releasePointerCapture(event.pointerId);
     } catch {}
@@ -171,7 +178,7 @@ export function initSliderDrag({ document, events, window }) {
 
     viewport.classList.remove(DRAGGING_CLASS);
     viewport.style.removeProperty("scroll-behavior");
-    startMomentum(viewport, velocity);
+    startMomentum(viewport, velocity * scrollDirection);
   }
 
   function onClickCapture(event) {
