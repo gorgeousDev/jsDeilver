@@ -153,3 +153,123 @@ html.akkad-dark .color_variation_checked {
 .akkad-categories-inner a:hover {
   color: var(--akkad-border-strong, #a34054);
 }
+
+/* Restyle the storefront's existing category/page drawer without adding links. */
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:first-child {
+  background: rgba(15, 23, 42, 0.32);
+  backdrop-filter: none;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed) {
+  width: min(92vw, 23rem) !important;
+  max-width: 23rem !important;
+  border-left: 1px solid #e5e7eb;
+  border-radius: 12px 0 0 12px;
+  padding-bottom: 24px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed) > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #fff;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed) > div:first-child button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #374151;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tablist"] {
+  gap: 0;
+  padding: 0 16px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tab"] {
+  margin: 0;
+  padding: 14px 8px;
+  border-bottom-width: 2px;
+  border-color: transparent;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tab"][aria-selected="true"] {
+  border-color: #040b1d;
+  color: #040b1d;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"].space-y-10 {
+  padding: 20px 16px 24px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"].space-y-10 > * + * {
+  margin-top: 20px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"]:has(.grid-cols-2) p.font-bold {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .grid-cols-2 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .group.relative.text-sm {
+  padding: 0 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .group.relative.text-sm > div {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .group.relative.text-sm > div > div:first-child {
+  display: none !important;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"] .group.relative.text-sm p {
+  margin: 0;
+  color: #374151;
+  font-size: 14px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"]:not(:has(.grid-cols-2)) .flow-root {
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) [role="tabpanel"]:not(:has(.grid-cols-2)) .flow-root p {
+  margin: 0;
+  color: #374151;
+  font-size: 14px;
+}
+
+[role="dialog"][aria-modal="true"]:has([role="tablist"]) img {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed) {
+    width: 92vw !important;
+    border-radius: 0;
+  }
+}

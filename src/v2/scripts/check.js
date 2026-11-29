@@ -250,6 +250,7 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
   const classes = new Set();
   const createdElements = [];
   const scrollCalls = [];
+  let prefersReducedMotion = false;
   const header = {
     children: [],
     appendChild(element) {
@@ -347,6 +348,10 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
     getComputedStyle() {
       return { direction: "rtl", columnGap: "12px" };
     },
+    matchMedia(query) {
+      assert.equal(query, "(prefers-reduced-motion: reduce)");
+      return { matches: prefersReducedMotion };
+    },
     addEventListener(type, listener) {
       if (!windowListeners.has(type)) windowListeners.set(type, new Set());
       windowListeners.get(type).add(listener);
@@ -379,6 +384,12 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
   previous.click();
   assert.equal(target.scrollLeft, 0);
   assert.equal(previous.disabled, true);
+
+  prefersReducedMotion = true;
+  next.click();
+  assert.deepEqual(scrollCalls[2], { left: -172, behavior: "auto" });
+  previous.click();
+  assert.equal(target.scrollLeft, 0);
 
   navigate("/collections/all");
   assert.equal(classes.size, 0);
