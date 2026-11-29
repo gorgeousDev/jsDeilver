@@ -13,8 +13,8 @@
             '    aspect-ratio: 1964 / 431 !important;',
             '    height: auto !important;',
             '}',
-            '.feature-img{ background:#1B1931; }',
-            'html.akkad-dark .feature-img{ background:#1B1931 !important; }'
+            '.feature-img{ background:#040B1D; }',
+            'html.akkad-dark .feature-img{ background:#040B1D !important; }'
         ].join("\n");
 
         (document.head || document.documentElement).appendChild(style);

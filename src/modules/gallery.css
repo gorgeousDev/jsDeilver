@@ -78,7 +78,7 @@
   border: 1px solid #ddd !important;
   border-radius: 50% !important;
   background: #fff !important;
-  color: #1B1931 !important;
+  color: #040B1D !important;
   font-size: 20px !important;
   line-height: 1 !important;
   cursor: pointer !important;
@@ -86,7 +86,7 @@
 }
 
 .akkad-gallery-arrow:hover {
-  background: #1B1931 !important;
+  background: #040B1D !important;
   color: #fff !important;
 }
 

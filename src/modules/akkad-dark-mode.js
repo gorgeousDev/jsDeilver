@@ -7,7 +7,7 @@
  * - Works on every page, checkout included.
  *
  * Palette supplied by the client:
- *   #1B1931  page background
+ *   #040B1D  page background
  *   #44174E  cards and panels
  *   #662249  nested surfaces: inputs, image placeholders, hover
  *   #A34054  rose - card edges, sale tag, cart counter
@@ -19,12 +19,12 @@
  * surface steps. Nothing else is invented.
  *
  * Contrast against every fill it lands on:
- *   #E9BCB9  10.05 / 8.36 / 6.54   on page / card / nested
- *   #CAA4A5   7.61 / 6.33 / 4.95
- *   #AB8B90   5.55 / 4.62 / 3.61   (tertiary only: struck price, placeholder)
- *   #ED9E59   7.83 / 6.52 / 5.10
+ *   #E9BCB9  11.54 / 8.36 / 6.54   on page / card / nested
+ *   #CAA4A5   8.75 / 6.33 / 4.95
+ *   #AB8B90   6.38 / 4.62 / 3.61   (tertiary only: struck price, placeholder)
+ *   #ED9E59   9.00 / 6.52 / 5.10
  *   white on #A34054 6.14, on #ED9E59 only 2.18 - so the accent always
- *   carries #1B1931 ink and never white.
+ *   carries #040B1D ink and never white.
  */
 (function () {
     "use strict";
@@ -52,7 +52,7 @@
        Palette
        --------------------------------------------------------------- */
     var P = {
-        page:     "#1B1931",
+        page:     "#040B1D",
         surface:  "#44174E",
         surface2: "#662249",
         /* hover needs to be a visible step above #662249, so #662249 lightened */
@@ -163,7 +163,7 @@
                on a plum ground reads as a clash; #ED9E59 is the palette's
                own accent and still clears 5.10:1 on the deepest fill.
                text-red-* generally becomes the accent too, and only ever
-               carries #1B1931 ink, never white (white on it is 2.18:1). */
+               carries #040B1D ink, never white (white on it is 2.18:1). */
             "html." + ROOT + " .text-red-400,",
             "html." + ROOT + " .text-red-500,",
             "html." + ROOT + " .text-red-600{ color:" + P.accent + " !important; }",

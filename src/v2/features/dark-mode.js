@@ -26,7 +26,7 @@ const ICON_PATHS = {
 };
 
 const PALETTE = Object.freeze({
-  page: "#1B1931",
+  page: "#040B1D",
   secondaryText: "#CAA4A5",
   primaryText: "#E9BCB9"
 });

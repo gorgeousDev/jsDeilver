@@ -1,7 +1,7 @@
 header,
 .fasty_header_container {
   z-index: 999999 !important;
-  background: var(--akkad-page, #1b1931) !important;
+  background: var(--akkad-page, #040b1d) !important;
   color: #fff !important;
 }
 
@@ -145,7 +145,7 @@ html.akkad-dark .color_variation_checked {
 }
 
 .akkad-categories-inner a {
-  color: var(--akkad-page, #1b1931);
+  color: var(--akkad-page, #040b1d);
   font-weight: 700;
   text-decoration: none;
 }

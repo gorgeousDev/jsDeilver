@@ -1,15 +1,12 @@
-/* Footer.
-   #040b1d -> #1B1931: the lightness is unchanged (both land on L .0115), so
-   the footer keeps reading as a dark band in light mode and stops fighting
-   the plum page in dark mode. akkad-dark-mode.js then lifts the dark-mode
-   footer to #44174E so it keeps an edge against the page. */
+/* Use the shared page background in light mode; dark mode lifts the footer
+   to #44174E so it keeps an edge against the page. */
 footer{
-    background:#1B1931 !important;
+    background:#040B1D !important;
     color:#fff !important;
 }
 
 footer.bg-gray-50{
-    background:#1B1931 !important;
+    background:#040B1D !important;
 }
 /* جميع الروابط */
 .default_footer a{
@@ -63,5 +60,5 @@ footer.bg-gray-50{
 footer,
 .default_footer,
 .default_footer *{
-    background:#1B1931 !important;
+    background:#040B1D !important;
 }

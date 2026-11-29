@@ -245,8 +245,33 @@ function testHomePageHeadingPromotionAndRestore() {
 
 function testRelatedProductsSliderRouteScopeAndCleanup() {
   const navigationListeners = new Set();
+  const targetListeners = new Map();
+  const windowListeners = new Map();
   const classes = new Set();
+  const createdElements = [];
+  const scrollCalls = [];
+  const header = {
+    children: [],
+    appendChild(element) {
+      this.children.push(element);
+      element.isConnected = true;
+    }
+  };
   const target = {
+    scrollLeft: 0,
+    scrollWidth: 500,
+    clientWidth: 300,
+    firstElementChild: {
+      getBoundingClientRect() {
+        return { width: 160 };
+      }
+    },
+    parentElement: {
+      querySelector(selector) {
+        assert.equal(selector, ".home_section_top_container");
+        return header;
+      }
+    },
     classList: {
       add(...names) {
         for (const name of names) classes.add(name);
@@ -254,10 +279,53 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
       remove(...names) {
         for (const name of names) classes.delete(name);
       }
+    },
+    addEventListener(type, listener) {
+      if (!targetListeners.has(type)) targetListeners.set(type, new Set());
+      targetListeners.get(type).add(listener);
+    },
+    removeEventListener(type, listener) {
+      targetListeners.get(type)?.delete(listener);
+    },
+    scrollBy(options) {
+      scrollCalls.push(options);
+      this.scrollLeft += options.left;
+      for (const listener of targetListeners.get("scroll") || []) listener();
     }
   };
   let targetUnsubscribes = 0;
   let navigationUnsubscribes = 0;
+  const document = {
+    createElement(tagName) {
+      const listeners = new Map();
+      const element = {
+        tagName,
+        attributes: {},
+        children: [],
+        setAttribute(name, value) {
+          this.attributes[name] = value;
+        },
+        addEventListener(type, listener) {
+          if (!listeners.has(type)) listeners.set(type, new Set());
+          listeners.get(type).add(listener);
+        },
+        removeEventListener(type, listener) {
+          listeners.get(type)?.delete(listener);
+        },
+        append(...children) {
+          this.children.push(...children);
+        },
+        remove() {
+          this.isConnected = false;
+        },
+        click() {
+          for (const listener of listeners.get("click") || []) listener();
+        }
+      };
+      createdElements.push(element);
+      return element;
+    }
+  };
   const dom = {
     subscribe(selector, callback) {
       assert.equal(selector, "body:has(.product_container) .products_grid_container");
@@ -275,21 +343,48 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
       };
     }
   };
+  const window = {
+    getComputedStyle() {
+      return { direction: "rtl", columnGap: "12px" };
+    },
+    addEventListener(type, listener) {
+      if (!windowListeners.has(type)) windowListeners.set(type, new Set());
+      windowListeners.get(type).add(listener);
+    },
+    removeEventListener(type, listener) {
+      windowListeners.get(type)?.delete(listener);
+    }
+  };
 
   function navigate(pathname) {
     for (const listener of navigationListeners) listener({ pathname });
   }
 
-  const cleanup = initRelatedProductsSlider({ dom, navigation });
+  const cleanup = initRelatedProductsSlider({ document, dom, navigation, window });
   assert.equal(classes.size, 0);
 
   navigate("/products/sample");
   assert.ok(classes.has("akkad-related-products-slider"));
   assert.equal(classes.size, 1);
+  const [controls, previous, next] = createdElements;
+  assert.equal(controls.attributes.role, "group");
+  assert.equal(previous.attributes["aria-label"], "المنتجات السابقة");
+  assert.equal(next.attributes["aria-label"], "المنتجات التالية");
+  assert.equal(previous.disabled, true);
+  assert.equal(next.disabled, false);
+
+  next.click();
+  assert.deepEqual(scrollCalls[0], { left: -172, behavior: "smooth" });
+  assert.equal(previous.disabled, false);
+  previous.click();
+  assert.equal(target.scrollLeft, 0);
+  assert.equal(previous.disabled, true);
 
   navigate("/collections/all");
   assert.equal(classes.size, 0);
   assert.equal(targetUnsubscribes, 1);
+  assert.equal(controls.isConnected, false);
+  assert.equal(windowListeners.get("resize").size, 0);
 
   navigate("/products/another");
   assert.ok(classes.has("akkad-related-products-slider"));
@@ -297,6 +392,7 @@ function testRelatedProductsSliderRouteScopeAndCleanup() {
   assert.equal(classes.size, 0);
   assert.equal(targetUnsubscribes, 2);
   assert.equal(navigationUnsubscribes, 1);
+  assert.equal(windowListeners.get("resize").size, 0);
 }
 
 function testHomeMobileBreakpoint() {

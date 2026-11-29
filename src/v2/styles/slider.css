@@ -29,6 +29,38 @@
   display: none;
 }
 
+.akkad-related-products-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.akkad-related-products-control {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(0, 73, 86, 0.18);
+  border-radius: 50%;
+  background: #fff;
+  color: #004956;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.akkad-related-products-control:hover:not(:disabled) {
+  background: #edf7f6;
+}
+
+.akkad-related-products-control:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
 /* Match the homepage's 2.2-card mobile width at the same viewport. */
 .akkad-related-products-slider > * {
   flex: 0 0 calc(45.4545vw - 17px) !important;

@@ -2,7 +2,7 @@
 header,
 .fasty_header_container{
 
-    background:#1B1931 !important;
+    background:#040B1D !important;
     color:#fff !important;
     z-index:999999 !important;
 
@@ -146,7 +146,7 @@ html.akkad-dark .color_variation_checked{ box-shadow:0 0 0 2px var(--co-bright,#
 
 .akkad-categories-inner a{
     text-decoration:none;
-    color:#1B1931;
+    color:#040B1D;
     font-weight:700;
 }
 
