@@ -26,6 +26,7 @@ import { initGraduationGiftSlider } from "./graduation-gift-slider.js";
 import { initStoreStyleOverrides } from "./store-style-overrides.js";
 import { initHomePageHeading } from "./home-page-heading.js";
 import { initRelatedProductsSlider } from "./related-products-slider.js";
+import { initNavigationDrawer } from "./navigation-drawer.js";
 
 // Importing a feature does not start it. Registration makes it available to
 // the runtime, which decides whether to initialize it from config/defaults.
@@ -78,7 +79,8 @@ const migratedFeatures = [
   ["graduationGiftSlider", initGraduationGiftSlider],
   ["storeStyleOverrides", initStoreStyleOverrides],
   ["homePageHeading", initHomePageHeading],
-  ["relatedProductsSlider", initRelatedProductsSlider]
+  ["relatedProductsSlider", initRelatedProductsSlider],
+  ["navigationDrawer", initNavigationDrawer]
 ];
 
 for (const [id, init] of migratedFeatures) {

@@ -179,6 +179,7 @@ html.akkad-dark .color_variation_checked {
 
 [role="dialog"][aria-modal="true"]:has([role="tablist"]) > div:not(.fixed) {
   animation: akkad-sidebar-enter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  touch-action: pan-y;
 }
 
 [role="dialog"][aria-modal="true"]:has([role="tablist"])[data-headlessui-state~="closed"] > div:first-child {

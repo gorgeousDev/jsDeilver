@@ -14,6 +14,7 @@ import { initSliderDrag } from "../features/slider-drag.js";
 import { initWhatsAppWidget } from "../features/whatsapp-widget.js";
 import { initHomePageHeading } from "../features/home-page-heading.js";
 import { initRelatedProductsSlider } from "../features/related-products-slider.js";
+import { initNavigationDrawer } from "../features/navigation-drawer.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FEATURE_DIR = path.join(ROOT, "features");
@@ -96,6 +97,8 @@ assert(indexSource.includes('"homePageHeading"'), "Homepage heading feature is n
 assert(bundle.includes("homePageHeading"), "Built bundle does not include homePageHeading.");
 assert(indexSource.includes('"relatedProductsSlider"'), "Related-products slider is not registered.");
 assert(bundle.includes("relatedProductsSlider"), "Built bundle does not include relatedProductsSlider.");
+assert(indexSource.includes('"navigationDrawer"'), "Navigation drawer behavior is not registered.");
+assert(bundle.includes("navigationDrawer"), "Built bundle does not include navigationDrawer.");
 
 function makeEventTarget() {
   const handlers = new Map();
@@ -140,6 +143,264 @@ function testNavigation() {
   unsubscribe();
   navigation.destroy();
   assert.equal(history.pushState, originalPush);
+}
+
+function makeNavigationDrawerHarness() {
+  const eventSubscriptions = new Set();
+  const timers = new Map();
+  const windowTarget = makeEventTarget();
+  const panelStyles = new Map();
+  const panelClasses = new Set();
+  let nextTimerId = 0;
+  let historyState = null;
+  let drawer = null;
+  let drawerAdded;
+  let pushCount = 0;
+  let backCount = 0;
+  let closeCount = 0;
+
+  const window = {
+    ...windowTarget,
+    location: { href: "https://store.test/products/sample" },
+    history: {
+      get state() {
+        return historyState;
+      },
+      pushState(state) {
+        historyState = state;
+        pushCount++;
+      },
+      back() {
+        backCount++;
+        historyState = null;
+        windowTarget.dispatch("popstate", { state: historyState });
+      }
+    },
+    setTimeout(callback) {
+      const id = ++nextTimerId;
+      timers.set(id, callback);
+      return id;
+    },
+    clearTimeout(id) {
+      timers.delete(id);
+    },
+    matchMedia() {
+      return { matches: false };
+    }
+  };
+
+  const events = {
+    on(type, selector, callback) {
+      const subscription = { type, selector, callback };
+      eventSubscriptions.add(subscription);
+      return () => eventSubscriptions.delete(subscription);
+    }
+  };
+
+  const document = {
+    querySelector(selector) {
+      assert.equal(selector, '[role="dialog"][aria-modal="true"]');
+      return drawer && drawer.isConnected ? drawer : null;
+    }
+  };
+  const dom = {
+    subscribe(selector, callback) {
+      assert.equal(selector, '[role="dialog"][aria-modal="true"]');
+      drawerAdded = callback;
+      return () => {
+        drawerAdded = null;
+      };
+    }
+  };
+
+  const panelChild = {};
+  const closeButton = {
+    contains(target) {
+      return target === this;
+    },
+    click() {
+      closeCount++;
+      dispatch("click", {
+        target: this,
+        preventDefault() {},
+        stopPropagation() {}
+      });
+      drawer.isConnected = false;
+    }
+  };
+  const panel = {
+    classList: {
+      add(name) {
+        panelClasses.add(name);
+      },
+      remove(name) {
+        panelClasses.delete(name);
+      },
+      contains(name) {
+        return panelClasses.has(name);
+      }
+    },
+    style: {
+      setProperty(name, value) {
+        panelStyles.set(name, value);
+      },
+      removeProperty(name) {
+        panelStyles.delete(name);
+      }
+    },
+    contains(target) {
+      return target === this || target === panelChild || target === closeButton;
+    },
+    querySelector(selector) {
+      return selector === "button" ? closeButton : null;
+    }
+  };
+  const backdrop = {
+    classList: { contains: (name) => name === "fixed" },
+    contains(target) {
+      return target === this;
+    }
+  };
+
+  function dispatch(type, event, matched = null) {
+    for (const subscription of eventSubscriptions) {
+      if (subscription.type !== type) continue;
+      const eventMatch = subscription.selector ? matched || drawer : null;
+      if (subscription.selector && !eventMatch) continue;
+      subscription.callback(event, eventMatch);
+    }
+  }
+
+  const cleanup = initNavigationDrawer({ document, dom, events, window });
+
+  return {
+    openDrawer() {
+      drawer = {
+        isConnected: true,
+        children: [backdrop, panel],
+        firstElementChild: backdrop,
+        contains(target) {
+          return target === this || target === backdrop || panel.contains(target);
+        },
+        querySelector(selector) {
+          return selector === '[role="tablist"]' ? {} : null;
+        }
+      };
+      drawerAdded(drawer);
+    },
+    dispatch,
+    dispatchWindow: (type, event) => windowTarget.dispatch(type, event),
+    closeViaButton() {
+      closeButton.click();
+    },
+    setHistoryState(state) {
+      historyState = state;
+    },
+    runTimers() {
+      while (timers.size > 0) {
+        const [id, callback] = timers.entries().next().value;
+        timers.delete(id);
+        callback();
+      }
+    },
+    state() {
+      return {
+        historyState,
+        pushCount,
+        backCount,
+        closeCount,
+        drawerOpen: Boolean(drawer && drawer.isConnected),
+        panelStyles
+      };
+    },
+    panel,
+    panelChild,
+    cleanup
+  };
+}
+
+function testNavigationDrawerSwipeAndBack() {
+  const backHarness = makeNavigationDrawerHarness();
+  backHarness.openDrawer();
+  assert.equal(backHarness.state().pushCount, 1);
+  assert.equal(typeof backHarness.state().historyState.__akkadNavigationDrawerOpen, "string");
+  backHarness.setHistoryState(null);
+  backHarness.dispatchWindow("popstate", { state: null });
+  assert.equal(backHarness.state().drawerOpen, false);
+  assert.equal(backHarness.state().closeCount, 1);
+  assert.equal(backHarness.state().backCount, 0);
+  backHarness.cleanup();
+
+  const normalCloseHarness = makeNavigationDrawerHarness();
+  normalCloseHarness.openDrawer();
+  normalCloseHarness.setHistoryState({});
+  normalCloseHarness.closeViaButton();
+  assert.equal(normalCloseHarness.state().drawerOpen, false);
+  assert.equal(normalCloseHarness.state().backCount, 1);
+  normalCloseHarness.cleanup();
+
+  const swipeHarness = makeNavigationDrawerHarness();
+  swipeHarness.openDrawer();
+  swipeHarness.dispatch("pointerdown", {
+    target: swipeHarness.panelChild,
+    pointerId: 1,
+    button: 0,
+    clientX: 200,
+    clientY: 40
+  });
+  swipeHarness.dispatch("pointermove", {
+    pointerId: 1,
+    clientX: 120,
+    clientY: 40,
+    cancelable: true,
+    preventDefault() {}
+  });
+  swipeHarness.dispatch("pointerup", { pointerId: 1, clientX: 120, clientY: 40 });
+  assert.equal(swipeHarness.state().drawerOpen, true);
+  assert.equal(swipeHarness.state().backCount, 0);
+
+  swipeHarness.dispatch("pointerdown", {
+    target: swipeHarness.panelChild,
+    pointerId: 2,
+    button: 0,
+    clientX: 100,
+    clientY: 40
+  });
+  swipeHarness.dispatch("pointermove", {
+    pointerId: 2,
+    clientX: 130,
+    clientY: 40,
+    cancelable: true,
+    preventDefault() {}
+  });
+  swipeHarness.dispatch("pointermove", {
+    pointerId: 2,
+    clientX: 210,
+    clientY: 45,
+    cancelable: true,
+    preventDefault() {}
+  });
+  swipeHarness.dispatch("pointerup", { pointerId: 2, clientX: 210, clientY: 45 });
+  assert.equal(swipeHarness.state().panelStyles.get("transform"), "translateX(110%)");
+
+  let clickPrevented = false;
+  let clickStopped = false;
+  swipeHarness.dispatch("click", {
+    target: swipeHarness.panelChild,
+    preventDefault() {
+      clickPrevented = true;
+    },
+    stopPropagation() {
+      clickStopped = true;
+    }
+  });
+  assert.equal(clickPrevented, true);
+  assert.equal(clickStopped, true);
+  swipeHarness.runTimers();
+  assert.equal(swipeHarness.state().drawerOpen, false);
+  assert.equal(swipeHarness.state().closeCount, 1);
+  assert.equal(swipeHarness.state().backCount, 1);
+  swipeHarness.cleanup();
 }
 
 function testHomePageHeadingPromotionAndRestore() {
@@ -1039,6 +1300,7 @@ function testWhatsAppWidgetWithoutIdleCallback() {
 }
 
 testNavigation();
+testNavigationDrawerSwipeAndBack();
 testHomePageHeadingPromotionAndRestore();
 testRelatedProductsSliderRouteScopeAndCleanup();
 testHomeMobileBreakpoint();
