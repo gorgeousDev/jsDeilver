@@ -44,6 +44,8 @@
   .bundles_item p.w-fit.text-xs::after{animation:none}
 }
 .app_container{box-sizing:border-box!important;width:100%!important;padding-inline:8px!important}
+.app_container header.fasty_header,
+.app_container > footer{margin-inline:-8px!important;padding-inline:8px!important}
 @media(max-width:768px){
   html:has(.app_container),
   body:has(.app_container){overflow-x:clip!important}
