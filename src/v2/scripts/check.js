@@ -120,15 +120,19 @@ function makeEventTarget() {
 function testNavigation() {
   const target = makeEventTarget();
   const location = { pathname: "/", search: "", hash: "" };
+  const pushedUrls = [];
+  const replacedUrls = [];
   const history = {
     state: null,
     pushState(state, _title, url) {
       this.state = state;
+      pushedUrls.push(url);
       const next = new URL(url, "https://store.test");
       Object.assign(location, { pathname: next.pathname, search: next.search, hash: next.hash });
     },
     replaceState(state, _title, url) {
       this.state = state;
+      replacedUrls.push(url);
       const next = new URL(url, "https://store.test");
       Object.assign(location, { pathname: next.pathname, search: next.search, hash: next.hash });
     }
@@ -140,6 +144,12 @@ function testNavigation() {
   history.pushState({}, "", "/products/sample");
   history.pushState({}, "", "/products/sample");
   assert.deepEqual(seen, ["/", "/products/sample"]);
+  history.pushState({}, "", "/#");
+  assert.equal(pushedUrls[pushedUrls.length - 1], "/");
+  history.replaceState({}, "", "/##");
+  assert.equal(replacedUrls[replacedUrls.length - 1], "/");
+  history.pushState({}, "", "/#reviews");
+  assert.equal(pushedUrls[pushedUrls.length - 1], "/#reviews");
   unsubscribe();
   navigation.destroy();
   assert.equal(history.pushState, originalPush);

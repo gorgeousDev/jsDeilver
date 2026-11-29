@@ -3,6 +3,14 @@ export function createNavigation(window) {
   const history = window.history;
   const wrappedMethods = new Map();
 
+  function normalizeEmptyFragment(url) {
+    if (typeof url !== "string") return url;
+
+    const hashIndex = url.indexOf("#");
+    if (hashIndex < 0 || !/^#+$/.test(url.slice(hashIndex))) return url;
+    return url.slice(0, hashIndex);
+  }
+
   function getLocation() {
     return {
       pathname: window.location.pathname,
@@ -36,6 +44,7 @@ export function createNavigation(window) {
   for (const method of ["pushState", "replaceState"]) {
     const original = history[method];
     const wrapped = function (...args) {
+      args[2] = normalizeEmptyFragment(args[2]);
       const result = Reflect.apply(original, this, args);
       notifyIfChanged();
       return result;
