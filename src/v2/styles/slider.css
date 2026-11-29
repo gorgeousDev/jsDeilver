@@ -17,7 +17,7 @@
 .akkad-related-products-slider {
   display: flex !important;
   flex-wrap: nowrap !important;
-  gap: 10px !important;
+  gap: 12px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
   overscroll-behavior-x: contain;
@@ -29,14 +29,29 @@
   display: none;
 }
 
+/* Match the homepage's 2.2-card mobile width at the same viewport. */
 .akkad-related-products-slider > * {
-  flex: 0 0 calc((100% - 20px) / 3) !important;
+  flex: 0 0 calc(45.4545vw - 17px) !important;
   min-width: 0 !important;
   scroll-snap-align: start;
 }
 
 @media (min-width: 768px) {
+  .akkad-related-products-slider {
+    gap: 8px !important;
+  }
+
   .akkad-related-products-slider > * {
-    flex-basis: calc((100% - 30px) / 4) !important;
+    flex-basis: calc(33.3333% - 5.333px) !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .akkad-related-products-slider {
+    gap: 16px !important;
+  }
+
+  .akkad-related-products-slider > * {
+    flex-basis: calc(25% - 12px) !important;
   }
 }
