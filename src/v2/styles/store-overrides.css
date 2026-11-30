@@ -49,18 +49,11 @@
 .app_container > footer,
 .app_container > footer .default_footer,
 .app_container > footer .default_footer_links_container{background:#040b1d!important}
-.app_container > .pb-12:has(+ div > .akkad-social-section){
-  --akkad-footer-spacing:132px;
-  background-image:linear-gradient(to bottom,transparent calc(100% - var(--akkad-footer-spacing)),var(--akkad-page,#040b1d) calc(100% - var(--akkad-footer-spacing)))!important;
-}
-@media(min-width:640px){
-  .app_container > .pb-12:has(+ div > .akkad-social-section){--akkad-footer-spacing:148px}
-}
-@media(min-width:1024px){
-  .app_container > .pb-12:has(+ div > .akkad-social-section){--akkad-footer-spacing:152px}
-}
-@media(min-width:1280px){
-  .app_container > .pb-12:has(+ div > .akkad-social-section){--akkad-footer-spacing:160px}
+.app_container > div:has(> .akkad-social-section){
+  box-sizing:border-box!important;
+  width:calc(100% + 16px)!important;
+  margin-inline:-8px!important;
+  background:#040b1d!important;
 }
 @media(max-width:768px){
   html:has(.app_container),
