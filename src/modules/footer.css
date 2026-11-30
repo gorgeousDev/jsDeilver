@@ -65,3 +65,10 @@ footer,
 .default_footer *{
     background:#1B1931 !important;
 }
+
+.app_container > div:has(> .akkad-social-section){
+    box-sizing:border-box !important;
+    width:calc(100% + 16px) !important;
+    margin-inline:-8px !important;
+    background:#040B1D !important;
+}

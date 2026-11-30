@@ -281,6 +281,9 @@
             /* the social band above the footer sits on the theme's navy;
                dark mode brings it back to the page colour so the footer
                reads as one plum block with a single edge */
+            "html." + ROOT + " .app_container > div:has(> .akkad-social-section){",
+            "    background:" + P.page + " !important;",
+            "}",
             "html." + ROOT + " .akkad-social-section{",
             "    background:" + P.page + " !important;",
             "    color:" + P.text2 + " !important;",
