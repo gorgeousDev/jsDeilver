@@ -8,11 +8,16 @@ footer.bg-gray-50 {
 
 .app_container > footer,
 .default_footer {
-  width: calc(100% + 16px) !important;
+  width: 100vw !important;
   max-width: none !important;
-  margin-inline: -8px !important;
+  margin-inline: calc(50% - 50vw) !important;
   padding-inline: 0 !important;
   box-sizing: border-box !important;
+}
+
+.app_container > footer .default_footer {
+  width: 100% !important;
+  margin-inline: 0 !important;
 }
 
 .default_footer a {

@@ -45,7 +45,10 @@
 }
 .app_container{box-sizing:border-box!important;width:100%!important;padding-inline:8px!important}
 .app_container header.fasty_header{margin-inline:-8px!important;padding-inline:8px!important}
-.app_container > footer{margin-inline:-8px!important;padding-inline:0!important;width:calc(100% + 16px)!important;max-width:none!important}
+.app_container > footer{margin-inline:calc(50% - 50vw)!important;padding-inline:0!important;width:100vw!important;max-width:none!important}
+.app_container > footer,
+.app_container > footer .default_footer,
+.app_container > footer .default_footer_links_container{background:#040b1d!important}
 .app_container > .pb-12:has(+ div > .akkad-social-section){
   --akkad-footer-spacing:132px;
   background-image:linear-gradient(to bottom,transparent calc(100% - var(--akkad-footer-spacing)),var(--akkad-page,#040b1d) calc(100% - var(--akkad-footer-spacing)))!important;
