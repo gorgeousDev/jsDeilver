@@ -182,7 +182,8 @@ html.akkad-dark .default_footer a {
 
 html.akkad-dark footer,
 html.akkad-dark .default_footer {
-  background: var(--akkad-surface) !important;
+  background: var(--akkad-page) !important;
+  border-top: 0 !important;
 }
 
 html.akkad-dark input,

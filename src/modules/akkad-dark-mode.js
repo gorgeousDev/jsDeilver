@@ -327,8 +327,8 @@
 
             "html." + ROOT + " footer,",
             "html." + ROOT + " .default_footer{",
-            "    background:" + P.surface + " !important;",
-            "    border-top:1px solid " + P.border + " !important;",
+            "    background:" + P.page + " !important;",
+            "    border-top:0 !important;",
             "}",
 
             /* inputs */

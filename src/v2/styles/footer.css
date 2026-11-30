@@ -6,6 +6,15 @@ footer.bg-gray-50 {
   color: #fff !important;
 }
 
+.app_container > footer,
+.default_footer {
+  width: calc(100% + 16px) !important;
+  max-width: none !important;
+  margin-inline: -8px !important;
+  padding-inline: 0 !important;
+  box-sizing: border-box !important;
+}
+
 .default_footer a {
   color: #fff !important;
   transition: color 0.3s;

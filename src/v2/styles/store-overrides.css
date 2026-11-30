@@ -44,8 +44,8 @@
   .bundles_item p.w-fit.text-xs::after{animation:none}
 }
 .app_container{box-sizing:border-box!important;width:100%!important;padding-inline:8px!important}
-.app_container header.fasty_header,
-.app_container > footer{margin-inline:-8px!important;padding-inline:8px!important}
+.app_container header.fasty_header{margin-inline:-8px!important;padding-inline:8px!important}
+.app_container > footer{margin-inline:-8px!important;padding-inline:0!important;width:calc(100% + 16px)!important;max-width:none!important}
 .app_container > .pb-12:has(+ div > .akkad-social-section){
   --akkad-footer-spacing:132px;
   background-image:linear-gradient(to bottom,transparent calc(100% - var(--akkad-footer-spacing)),var(--akkad-page,#040b1d) calc(100% - var(--akkad-footer-spacing)))!important;

@@ -62,3 +62,12 @@ footer,
 .default_footer *{
     background:#040B1D !important;
 }
+
+.app_container > footer,
+.default_footer{
+    width:calc(100% + 16px) !important;
+    max-width:none !important;
+    margin-inline:-8px !important;
+    padding-inline:0 !important;
+    box-sizing:border-box !important;
+}
