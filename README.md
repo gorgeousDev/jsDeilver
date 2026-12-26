@@ -97,7 +97,7 @@ reached the repository unparsable.
 | `src/modules/features/manifest.json` | Ordered shared, route-specific, and standalone source lists used to build the bundles. |
 | `src/modules/dist/*.js` | Generated classic-script bundles loaded by the entrypoints. |
 | `src/modules/akkad-dark-mode.js` | Dark theme, palette, and the contrast sweep that lifts low-contrast text on dark surfaces. |
-| `src/modules/checkout-restyle.js` | Checkout and thanks presentation, payment details, and input labels. Mobile shows one cart summary with working quantity/remove controls; EasyOrders remains the only invoice renderer. |
+| `src/modules/checkout-restyle.js` | Checkout and thanks presentation, payment details, and input labels. If the governorate is blank, the checkout invoice displays zero shipping and removes it from the displayed total; EasyOrders remains responsible for actual order totals. Mobile shows one cart summary with working quantity/remove controls. |
 | `src/modules/akkad-slider-drag.js` | Pointer drag and momentum on the home sliders. |
 | `src/modules/promo.js` | Caps displayed checkout savings at EGP 200 across the responsive invoices and collapsed mobile summary. Payment totals remain controlled by EasyOrders. |
 | `src/modules/video-lazy.js` | Stops autoplay on videos that are off screen. |

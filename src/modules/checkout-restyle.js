@@ -225,6 +225,7 @@
   var runScheduled = false;
   var checkoutDomObserver = null;
   var observedCheckoutBody = null;
+  var overriddenInvoiceAmounts = new Map();
 
   function scheduleRun() {
     if (runScheduled) return;
@@ -246,8 +247,92 @@
     fixCheckoutHeader();
     fixPayments();
     fixInputs();
+    updateUnselectedGovernmentShipping();
     makeMobileSummaryFunctional();
   }
+
+  function invoiceAmountTextNode(element) {
+    if (!element) return null;
+    for (var i = 0; i < element.childNodes.length; i++) {
+      var node = element.childNodes[i];
+      if (node.nodeType === 3 && node.nodeValue.trim()) return node;
+    }
+    return null;
+  }
+
+  function invoiceAmountRecord(node) {
+    var current = node.nodeValue;
+    var record = overriddenInvoiceAmounts.get(node);
+    if (!record || current !== record.rendered) {
+      record = { original: current, rendered: current };
+      overriddenInvoiceAmounts.set(node, record);
+    }
+    return record;
+  }
+
+  function parseInvoiceAmount(value) {
+    var normalized = value.replace(/,/g, '').replace(/[^\d.-]/g, '');
+    var amount = Number(normalized);
+    return normalized && isFinite(amount) ? amount : null;
+  }
+
+  function formatInvoiceAmount(amount) {
+    return String(Math.round(amount * 100) / 100);
+  }
+
+  function setInvoiceAmount(node, amount) {
+    var record = invoiceAmountRecord(node);
+    record.rendered = formatInvoiceAmount(amount);
+    node.nodeValue = record.rendered;
+  }
+
+  function restoreInvoiceAmounts() {
+    overriddenInvoiceAmounts.forEach(function(record, node) {
+      if (node.parentNode && node.nodeValue === record.rendered) {
+        node.nodeValue = record.original;
+      }
+    });
+    overriddenInvoiceAmounts.clear();
+  }
+
+  function updateUnselectedGovernmentShipping() {
+    var government = document.querySelector('#checkout-form select[name="government"]');
+    if (!government) return;
+    if (government.value) {
+      restoreInvoiceAmounts();
+      return;
+    }
+
+    overriddenInvoiceAmounts.forEach(function(record, node) {
+      if (!node.parentNode) overriddenInvoiceAmounts.delete(node);
+    });
+
+    var invoices = document.querySelectorAll('.checkout_container [data-invoice="invoice"]');
+    for (var i = 0; i < invoices.length; i++) {
+      var shipping = invoiceAmountTextNode(
+        invoices[i].querySelector('[data-invoice="invoice-shipping"] .shipping_cost')
+      );
+      var total = invoiceAmountTextNode(
+        invoices[i].querySelector('[data-invoice="invoice-total-value"]')
+      );
+      if (!shipping || !total) continue;
+
+      var shippingRecord = invoiceAmountRecord(shipping);
+      var totalRecord = invoiceAmountRecord(total);
+      var shippingAmount = parseInvoiceAmount(shippingRecord.original);
+      var totalAmount = parseInvoiceAmount(totalRecord.original);
+      if (shippingAmount === null || totalAmount === null) continue;
+
+      setInvoiceAmount(shipping, 0);
+      setInvoiceAmount(total, Math.max(0, totalAmount - shippingAmount));
+    }
+  }
+
+  document.addEventListener('change', function(event) {
+    if (event.target && event.target.matches('#checkout-form select[name="government"]')) {
+      setTimeout(updateUnselectedGovernmentShipping, 0);
+    }
+  });
 
   function syncCheckoutObserver() {
     if (!window.location.pathname.includes('checkout')) {
