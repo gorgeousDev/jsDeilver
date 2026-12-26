@@ -5,6 +5,9 @@ const CHECKOUT_PATH = "checkout";
 const THANKS_PATH = "thanks";
 const WA_NUMBER = "01508331823";
 const INVOICE_SELECTOR = '[data-invoice="invoice"]';
+const GOVERNMENT_FIELD_SELECTOR = 'select[name="government"]';
+const GOVERNMENT_SELECTOR = `#checkout-form ${GOVERNMENT_FIELD_SELECTOR}`;
+const GOVERNMENT_PLACEHOLDER = "اختر محافظتك";
 
 const CHECKOUT_REMINDER_ICON =
   "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.182-.008-.52-.01-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.173-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884";
@@ -174,6 +177,9 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
   const thanksCards = new Set();
   const invoiceAmountOverrides = new Map();
   const invoiceObservers = new Map();
+  const governmentFormsWithChoice = new WeakSet();
+  const originalGovernmentFields = new Map();
+  let governmentRefreshTimer = 0;
 
   function invoiceAmountTextNode(element) {
     if (!element) return null;
@@ -215,7 +221,7 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
   }
 
   function updateUnselectedGovernmentShipping() {
-    const government = document.querySelector('#checkout-form select[name="government"]');
+    const government = document.querySelector(GOVERNMENT_SELECTOR);
     if (!government) return;
     if (government.value) {
       restoreInvoiceAmounts();
@@ -250,6 +256,109 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     }
   }
 
+  function initializeGovernmentSelect(government) {
+    let original = originalGovernmentFields.get(government);
+    if (!original) {
+      const placeholder = Array.from(government.options).find((option) => option.value === "") || null;
+      original = {
+        value: government.value,
+        required: government.required,
+        ariaRequired: government.getAttribute("aria-required"),
+        placeholder,
+        hadPlaceholder: Boolean(placeholder),
+        placeholderText: placeholder ? placeholder.textContent : "",
+        placeholderDisabled: placeholder ? placeholder.disabled : false,
+        placeholderHidden: placeholder ? placeholder.hidden : false
+      };
+      if (!original.placeholder) {
+        original.placeholder = document.createElement("option");
+        original.placeholder.value = "";
+        government.insertBefore(original.placeholder, government.firstChild);
+      }
+      originalGovernmentFields.set(government, original);
+    }
+
+    const placeholder = original.placeholder;
+    placeholder.textContent = GOVERNMENT_PLACEHOLDER;
+    placeholder.disabled = false;
+    placeholder.hidden = false;
+    government.required = true;
+    government.setAttribute("aria-required", "true");
+
+    const form = government.form;
+    if (form && governmentFormsWithChoice.has(form) && !government.value) {
+      governmentFormsWithChoice.delete(form);
+    }
+    if (!form || !governmentFormsWithChoice.has(form)) {
+      government.value = "";
+    }
+
+    updateUnselectedGovernmentShipping();
+  }
+
+  function hasChosenGovernment(form) {
+    const government = form.querySelector(GOVERNMENT_FIELD_SELECTOR);
+    return Boolean(
+      government &&
+      government.value &&
+      governmentFormsWithChoice.has(form)
+    );
+  }
+
+  function scheduleGovernmentRefresh() {
+    if (governmentRefreshTimer) window.clearTimeout(governmentRefreshTimer);
+    governmentRefreshTimer = window.setTimeout(() => {
+      governmentRefreshTimer = 0;
+      const government = document.querySelector(GOVERNMENT_SELECTOR);
+      if (government) initializeGovernmentSelect(government);
+    }, 0);
+  }
+
+  function handleCheckoutInteraction(event, form) {
+    const submitter = event.type === "click"
+      ? event.target.closest('button[type="submit"], input[type="submit"]')
+      : null;
+    if (submitter) {
+      const government = form.querySelector(GOVERNMENT_FIELD_SELECTOR);
+      if (government && !hasChosenGovernment(form)) {
+        initializeGovernmentSelect(government);
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        government.reportValidity();
+        return;
+      }
+    }
+
+    scheduleGovernmentRefresh();
+  }
+
+  function handleCheckoutSubmit(event, form) {
+    const government = form.querySelector(GOVERNMENT_FIELD_SELECTOR);
+    if (!government || hasChosenGovernment(form)) return;
+
+    initializeGovernmentSelect(government);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    government.reportValidity();
+  }
+
+  function restoreGovernmentFields() {
+    for (const [government, original] of originalGovernmentFields) {
+      if (original.hadPlaceholder) {
+        original.placeholder.textContent = original.placeholderText;
+        original.placeholder.disabled = original.placeholderDisabled;
+        original.placeholder.hidden = original.placeholderHidden;
+      } else {
+        original.placeholder.remove();
+      }
+      government.required = original.required;
+      if (original.ariaRequired === null) government.removeAttribute("aria-required");
+      else government.setAttribute("aria-required", original.ariaRequired);
+      government.value = original.value;
+    }
+    originalGovernmentFields.clear();
+  }
+
   function observeInvoice(invoice) {
     if (invoiceObservers.has(invoice)) return;
     invoiceObservers.set(invoice, dom.observe(invoice, updateUnselectedGovernmentShipping));
@@ -272,6 +381,8 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     if (!window.location.pathname.includes(CHECKOUT_PATH)) return;
     addReminder(container, document);
     fixCheckoutHeader(document, window, headerStyles, wrapperClasses);
+    const government = container.querySelector(GOVERNMENT_SELECTOR);
+    if (government) initializeGovernmentSelect(government);
     updateUnselectedGovernmentShipping();
   }
 
@@ -320,6 +431,10 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
   }
 
   const unsubscribeCheckout = dom.subscribe(".checkout_container", initializeCheckout);
+  const unsubscribeGovernments = dom.subscribe(
+    GOVERNMENT_SELECTOR,
+    initializeGovernmentSelect
+  );
   const unsubscribeInvoices = dom.subscribe(INVOICE_SELECTOR, observeInvoice);
   const unsubscribePayments = dom.subscribe(".payment_card", initializePayments);
   const unsubscribeInputs = dom.subscribe(
@@ -341,8 +456,40 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
 
   const unsubscribeGovernmentChange = events.on(
     "change",
-    '#checkout-form select[name="government"]',
-    () => window.setTimeout(updateUnselectedGovernmentShipping, 0)
+    GOVERNMENT_SELECTOR,
+    (event, government) => {
+      const form = government.form;
+      if (form) {
+        if (government.value) governmentFormsWithChoice.add(form);
+        else governmentFormsWithChoice.delete(form);
+      }
+      scheduleGovernmentRefresh();
+    },
+    { capture: true }
+  );
+  const unsubscribeCheckoutInteraction = events.on(
+    "click",
+    "#checkout-form",
+    handleCheckoutInteraction,
+    { capture: true }
+  );
+  const unsubscribeCheckoutInput = events.on(
+    "input",
+    "#checkout-form",
+    handleCheckoutInteraction,
+    { capture: true }
+  );
+  const unsubscribeCheckoutChange = events.on(
+    "change",
+    "#checkout-form",
+    handleCheckoutInteraction,
+    { capture: true }
+  );
+  const unsubscribeCheckoutSubmit = events.on(
+    "submit",
+    "#checkout-form",
+    handleCheckoutSubmit,
+    { capture: true }
   );
 
   const unsubscribeWalletCopy = events.on("click", "[data-akkad-copy-wallet]", (event, button) => {
@@ -370,6 +517,8 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     document.documentElement.classList.toggle("on-checkout", isCheckout);
     if (isCheckout) {
       fixCheckoutHeader(document, window, headerStyles, wrapperClasses);
+      const government = document.querySelector(GOVERNMENT_SELECTOR);
+      if (government) initializeGovernmentSelect(government);
     } else {
       restoreInvoiceAmounts();
       restoreCheckoutHeader(document, headerStyles, wrapperClasses);
@@ -389,13 +538,20 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     unsubscribeInputs();
     unsubscribeThanks();
     unsubscribePaymentCardClick();
+    unsubscribeGovernments();
     unsubscribeGovernmentChange();
+    unsubscribeCheckoutInteraction();
+    unsubscribeCheckoutInput();
+    unsubscribeCheckoutChange();
+    unsubscribeCheckoutSubmit();
     unsubscribeWalletCopy();
     unsubscribeRoutes();
     unsubscribeHeaders();
     if (thanksTimer) window.clearTimeout(thanksTimer);
+    if (governmentRefreshTimer) window.clearTimeout(governmentRefreshTimer);
     if (thanksObserverCleanup) thanksObserverCleanup();
     restoreCheckoutHeader(document, headerStyles, wrapperClasses);
+    restoreGovernmentFields();
     for (const stopObserving of invoiceObservers.values()) stopObserving();
     invoiceObservers.clear();
     restoreInvoiceAmounts();

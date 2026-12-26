@@ -36,10 +36,11 @@ stylesheets remain untouched under `src/modules`.
   cart. Desktop layout and summary spacing are preserved. It also styles
   EasyOrders' native invoice, payment details, and the existing thank-you page
   without generating a custom checkout invoice.
-- Checkout discounts and cart quantity changes are handled only by EasyOrders.
-  If the governorate is blank, V2 displays zero shipping and removes the
-  displayed shipping amount from the invoice total. This is presentation-only;
-  EasyOrders remains responsible for actual order totals and submission.
+- Checkout discounts and cart quantity changes are handled by EasyOrders.
+  V2 starts the governorate field at "اختر محافظتك", requires the customer to
+  choose a governorate before submitting, and displays zero shipping until then.
+  After selection, EasyOrders' shipping amount is shown. The displayed zero is
+  presentation-only; EasyOrders remains responsible for the actual order total.
 - The legacy mobile grid, store overrides (including a responsive mobile
   homepage banner, vertically stacked sections with wider swipeable cards,
   shared `.fasty_product_card` styling across storefront pages, a
