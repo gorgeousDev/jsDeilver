@@ -179,6 +179,8 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
   const invoiceObservers = new Map();
   const governmentFormsWithChoice = new WeakSet();
   const originalGovernmentFields = new Map();
+  const governmentStartupRefreshes = new WeakSet();
+  const governmentStartupTimers = new Map();
   let governmentRefreshTimer = 0;
 
   function invoiceAmountTextNode(element) {
@@ -294,6 +296,15 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     }
 
     updateUnselectedGovernmentShipping();
+
+    if (!governmentStartupRefreshes.has(government)) {
+      governmentStartupRefreshes.add(government);
+      const timer = window.setTimeout(() => {
+        governmentStartupTimers.delete(government);
+        if (government.isConnected) initializeGovernmentSelect(government);
+      }, 500);
+      governmentStartupTimers.set(government, timer);
+    }
   }
 
   function hasChosenGovernment(form) {
@@ -549,6 +560,10 @@ export function initCheckoutRestyle({ document, dom, events, navigation, styles,
     unsubscribeHeaders();
     if (thanksTimer) window.clearTimeout(thanksTimer);
     if (governmentRefreshTimer) window.clearTimeout(governmentRefreshTimer);
+    for (const timer of governmentStartupTimers.values()) {
+      window.clearTimeout(timer);
+    }
+    governmentStartupTimers.clear();
     if (thanksObserverCleanup) thanksObserverCleanup();
     restoreCheckoutHeader(document, headerStyles, wrapperClasses);
     restoreGovernmentFields();
