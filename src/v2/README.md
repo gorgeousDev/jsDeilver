@@ -36,9 +36,10 @@ stylesheets remain untouched under `src/modules`.
   cart. Desktop layout and summary spacing are preserved. It also styles
   EasyOrders' native invoice, payment details, and the existing thank-you page
   without generating a custom checkout invoice.
-- Checkout totals, discounts, and cart quantity changes are handled only by
-  EasyOrders. V2 applies presentation styles to its native cart and invoice;
-  it does not cap, rewrite, or calculate any displayed order amounts.
+- Checkout discounts and cart quantity changes are handled only by EasyOrders.
+  If the governorate is blank, V2 displays zero shipping and removes the
+  displayed shipping amount from the invoice total. This is presentation-only;
+  EasyOrders remains responsible for actual order totals and submission.
 - The legacy mobile grid, store overrides (including a responsive mobile
   homepage banner, vertically stacked sections with wider swipeable cards,
   shared `.fasty_product_card` styling across storefront pages, a
